@@ -1,0 +1,70 @@
+flowchart TD
+    %% COMPLETE PACKAGE DIAGRAM
+    %% Visualizes the modular dependency structure of the system's codebase/packages
+
+    classDef pkg fill:#FFF9C4,stroke:#FBC02D,stroke-width:2px,shape:folder;
+    classDef external fill:#F5F5F5,stroke:#9E9E9E,stroke-width:1px,stroke-dasharray: 5 5;
+
+    subgraph ECommerce_Platform [E-Commerce Platform Packages]
+        
+        subgraph Pkg_Presentation [Presentation Layer]
+            UI_Web[com.ecommerce.web]:::pkg
+            UI_Mobile[com.ecommerce.mobile]:::pkg
+            UI_Admin[com.ecommerce.admin]:::pkg
+        end
+
+        subgraph Pkg_API [API Gateway & Routing]
+            API_Core[com.ecommerce.gateway]:::pkg
+            API_AuthFilter[com.ecommerce.gateway.auth]:::pkg
+        end
+
+        subgraph Pkg_Domain [Domain Services Layer]
+            Svc_Auth[com.ecommerce.auth]:::pkg
+            Svc_Catalog[com.ecommerce.catalog]:::pkg
+            Svc_Order[com.ecommerce.order]:::pkg
+            Svc_Payment[com.ecommerce.payment]:::pkg
+            Svc_Inventory[com.ecommerce.inventory]:::pkg
+            Svc_Notification[com.ecommerce.notification]:::pkg
+        end
+
+        subgraph Pkg_Data [Data Access Layer]
+            Repo_SQL[com.ecommerce.data.sql]:::pkg
+            Repo_NoSQL[com.ecommerce.data.nosql]:::pkg
+            Repo_Cache[com.ecommerce.data.cache]:::pkg
+        end
+
+        subgraph Pkg_Infra [Infrastructure & Integrations]
+            Infra_Stripe[com.ecommerce.infra.stripe]:::pkg
+            Infra_SendGrid[com.ecommerce.infra.sendgrid]:::pkg
+            Infra_FedEx[com.ecommerce.infra.fedex]:::pkg
+        end
+    end
+
+    %% Dependencies (Presentation -> API)
+    UI_Web -.-> API_Core
+    UI_Mobile -.-> API_Core
+    UI_Admin -.-> API_Core
+
+    %% Dependencies (API -> Domain)
+    API_Core -.-> API_AuthFilter
+    API_AuthFilter -.-> Svc_Auth
+    API_Core -.-> Svc_Catalog
+    API_Core -.-> Svc_Order
+
+    %% Domain Cross-Dependencies
+    Svc_Order -.-> Svc_Payment
+    Svc_Order -.-> Svc_Inventory
+    Svc_Payment -.-> Svc_Notification
+    Svc_Order -.-> Svc_Notification
+
+    %% Domain -> Data
+    Svc_Auth -.-> Repo_SQL
+    Svc_Catalog -.-> Repo_NoSQL
+    Svc_Catalog -.-> Repo_Cache
+    Svc_Order -.-> Repo_SQL
+    Svc_Inventory -.-> Repo_SQL
+
+    %% Domain -> Infrastructure Plugins
+    Svc_Payment -.-> Infra_Stripe
+    Svc_Notification -.-> Infra_SendGrid
+    Svc_Inventory -.-> Infra_FedEx

@@ -1,0 +1,233 @@
+flowchart TD
+    %% COLOSSAL INTERACTION OVERVIEW DIAGRAM
+    %% Comprehensive mapping of all possible sequence interactions and edge cases
+
+    classDef startend fill:#333,stroke:#333,color:#fff,shape:circle;
+    classDef ref fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,shape:rect;
+    classDef ref2 fill:#F3E5F5,stroke:#7B1FA2,stroke-width:2px,shape:rect;
+    classDef decision fill:#FFFDE7,stroke:#F57F17,stroke-width:2px,shape:diamond;
+    classDef parallel fill:#E8F5E9,stroke:#2E7D32,stroke-width:4px,shape:circle;
+    classDef error fill:#FFEBEE,stroke:#C62828,stroke-width:2px,shape:rect;
+
+    %% ==========================================
+    %% CUSTOMER LIFECYCLE INTERACTIONS
+    %% ==========================================
+
+    %% --- 1. ENTRY & INFRASTRUCTURE ---
+    Start((Start)):::startend --> EdgeLoad[Edge Network Routing]
+    EdgeLoad --> GeoIP{"User Location?"}:::decision
+    
+    GeoIP -- "EU Zone" --> SD_GDPR["[ref] GDPR Consent & Cookie Logic"]:::ref
+    GeoIP -- "US/Global" --> SD_Landing["[ref] Standard App Bootstrap"]:::ref
+    SD_GDPR --> SD_Landing
+    
+    %% --- 2. BROWSING & DISCOVERY ---
+    SD_Landing --> Intent{"User Intent?"}:::decision
+    
+    Intent -- "Search Bar" --> SD_Elastic["[ref] ElasticSearch Autocomplete Seq"]:::ref
+    SD_Elastic --> SearchResults{"Found Matches?"}:::decision
+    SearchResults -- No --> SD_ZeroState["[ref] 'No Results' Promo Seq"]:::ref
+    SearchResults -- Yes --> SD_ProductList["[ref] Render Product Grid Seq"]:::ref
+    
+    Intent -- "Menu Navigation" --> SD_Category["[ref] Category Tree Traversal Seq"]:::ref
+    SD_Category --> SD_ProductList
+    
+    Intent -- "Marketing Link" --> SD_Campaign["[ref] Deep-Link Promo Tracking Seq"]:::ref
+    SD_Campaign --> SD_Product["[ref] Product Detail Page (PDP) Seq"]:::ref
+    
+    SD_ZeroState --> SD_Landing
+    SD_ProductList --> SD_Product
+    
+    %% --- 3. PRODUCT DECISIONS ---
+    SD_Product --> ProdType{"Product Type?"}:::decision
+    ProdType -- "Subscription" --> SD_Subs["[ref] Subscription Terms Engine Seq"]:::ref
+    ProdType -- "Digital" --> SD_Digital["[ref] Digital License Check Seq"]:::ref
+    ProdType -- "Physical" --> SD_Physical["[ref] Physical Inventory Check Seq"]:::ref
+    
+    SD_Subs --> AddAction{"Action?"}:::decision
+    SD_Digital --> AddAction
+    SD_Physical --> AddAction
+    
+    AddAction -- "Wishlist" --> SD_Wish["[ref] Add to Wishlist Seq"]:::ref
+    SD_Wish --> SD_Landing
+    AddAction -- "Buy Now" --> SD_FastCheckout["[ref] Express 1-Click Checkout Seq"]:::ref
+    AddAction -- "Add to Cart" --> SD_Cart["[ref] Manage Multi-Item Cart Seq"]:::ref
+    
+    %% --- 4. CHECKOUT INITIATION ---
+    SD_Cart --> CartAction{"User Action?"}:::decision
+    CartAction -- "Abandon" --> SD_Abandon["[ref] Trigger Retargeting Email Seq"]:::ref
+    CartAction -- "Apply Coupon" --> SD_Promo["[ref] Validate Promo Rules Seq"]:::ref
+    SD_Promo --> SD_Cart
+    CartAction -- "Proceed" --> SD_Identity["[ref] User Identity Verification Seq"]:::ref
+    
+    SD_FastCheckout --> SD_Identity
+    
+    %% --- 5. AUTHENTICATION ---
+    SD_Identity --> AuthState{"User State?"}:::decision
+    AuthState -- "New User" --> SD_Register["[ref] OAuth/Email Registration Seq"]:::ref
+    AuthState -- "Guest Checkout" --> SD_Guest["[ref] Guest Token Gen Seq"]:::ref
+    AuthState -- "Returning User" --> SD_Login["[ref] 2FA & Biometric Login Seq"]:::ref
+    
+    SD_Register --> SD_Profile["[ref] Profile & Address Sync Seq"]:::ref
+    SD_Login --> SD_Profile
+    SD_Guest --> SD_Profile
+    
+    %% --- 6. CHECKOUT LOGIC ---
+    SD_Profile --> SD_Tax["[ref] TaxJar/Avalara Tax Calculation Seq"]:::ref
+    SD_Tax --> ShippingType{"Shipping Needed?"}:::decision
+    
+    ShippingType -- "Yes (Physical)" --> SD_CarrierRates["[ref] Fetch FedEx/UPS Live Rates Seq"]:::ref
+    SD_CarrierRates --> SD_CheckoutUI["[ref] Render Final Totals Seq"]:::ref
+    
+    ShippingType -- "No (Digital)" --> SD_CheckoutUI
+    
+    %% --- 7. PAYMENT ROUTING ---
+    SD_CheckoutUI --> PayMethod{"Payment Gateway?"}:::decision
+    
+    PayMethod -- "Credit Card" --> SD_CC["[ref] Stripe 3D-Secure Flow Seq"]:::ref
+    PayMethod -- "Digital Wallet" --> SD_Wallet["[ref] Apple/Google Pay Token Seq"]:::ref
+    PayMethod -- "Crypto" --> SD_Crypto["[ref] Coinbase Wallet Auth Seq"]:::ref
+    PayMethod -- "BNPL" --> SD_BNPL["[ref] Klarna Micro-Credit Check Seq"]:::ref
+    
+    %% --- 8. FRAUD & AUTHORIZATION ---
+    SD_CC --> SD_Fraud["[ref] Machine Learning Risk Analysis Seq"]:::ref
+    SD_Wallet --> SD_Fraud
+    SD_Crypto --> SD_Fraud
+    SD_BNPL --> SD_Fraud
+    
+    SD_Fraud --> Risk{"Fraud Score?"}:::decision
+    Risk -- "High (>90)" --> SD_Block["[ref] Hard Decline & Block IP Seq"]:::error
+    Risk -- "Medium (50-89)" --> SD_ManualRev["[ref] Route to Admin Manual Review Seq"]:::ref2
+    
+    SD_ManualRev --> AdminDec{"Admin Decision?"}:::decision
+    AdminDec -- "Reject" --> SD_Block
+    SD_Block --> SD_CheckoutUI
+    
+    Risk -- "Low (<50)" --> SD_Capture["[ref] Capture Funds & Escrow Seq"]:::ref
+    AdminDec -- "Approve" --> SD_Capture
+    
+    %% --- 9. ORDER SPLITTING & GENERATION ---
+    SD_Capture --> SD_OrderGen["[ref] Generate Distributed Order Seq"]:::ref
+    
+    SD_OrderGen --> SplitCheck{"Split Fulfillment?"}:::decision
+    SplitCheck -- Yes --> ForkSplit((Fork)):::parallel
+    ForkSplit --> SD_RouteWMS1["[ref] Route Items to Warehouse A"]:::ref
+    ForkSplit --> SD_RouteDrop["[ref] Route Items to Dropshipper"]:::ref
+    SD_RouteWMS1 --> ForkPost((Fork)):::parallel
+    SD_RouteDrop --> ForkPost
+    
+    SplitCheck -- No --> ForkPost
+    
+    %% --- 10. POST-CHECKOUT PARALLEL PROCESSES ---
+    ForkPost --> SD_SyncDB["[ref] ACID Transaction Commit Seq"]:::ref
+    ForkPost --> SD_ERP["[ref] ERP Financial Ledger Sync Seq"]:::ref
+    ForkPost --> SD_Notify["[ref] Kafka Event: Confirmation Email/SMS Seq"]:::ref
+    ForkPost --> SD_Loyalty["[ref] Reward Points Allocation Seq"]:::ref
+    
+    SD_SyncDB --> ForkFulfill((Fork)):::parallel
+    ForkFulfill --> SD_WMS["[ref] Warehouse Pick/Pack/Ship Seq"]:::ref
+    ForkFulfill --> SD_DigiDeliv["[ref] Generate Digital License Keys Seq"]:::ref
+    
+    SD_WMS --> SD_CarrierDispatch["[ref] Carrier Hand-off & Tracking Gen Seq"]:::ref
+    
+    %% --- 11. JOINING ASYNC PROCESSES ---
+    SD_CarrierDispatch --> JoinFulfill((Join)):::parallel
+    SD_DigiDeliv --> JoinFulfill
+    SD_ERP --> JoinFulfill
+    SD_Notify --> JoinFulfill
+    SD_Loyalty --> JoinFulfill
+    
+    JoinFulfill --> SD_Track["[ref] User Order Tracking Dashboard Seq"]:::ref
+    
+    %% --- 12. POST-PURCHASE LIFECYCLE ---
+    SD_Track --> TimePass{"14 Days Later"}:::decision
+    
+    TimePass --> SD_Review["[ref] Trigger Product Review Request Seq"]:::ref
+    SD_Review --> IssueCheck{"User Issue?"}:::decision
+    
+    IssueCheck -- No --> End((End Customer Journey)):::startend
+    
+    IssueCheck -- Yes --> SD_Support["[ref] Chatbot Support Triage Seq"]:::ref
+    SD_Support --> Escalate{"Resolved?"}:::decision
+    
+    Escalate -- Yes --> End
+    Escalate -- No --> SD_RMA["[ref] Human Agent & RMA Return Seq"]:::ref
+    
+    SD_RMA --> RefundCheck{"Refund Type?"}:::decision
+    RefundCheck -- "Full" --> SD_FullRefund["[ref] Full Gateway Reversal Seq"]:::ref
+    RefundCheck -- "Partial" --> SD_PartRefund["[ref] Partial Refund & Restocking Fee Seq"]:::ref
+    RefundCheck -- "Store Credit" --> SD_Credit["[ref] Issue Digital Wallet Credit Seq"]:::ref
+    
+    SD_FullRefund --> End
+    SD_PartRefund --> End
+    SD_Credit --> End
+
+    %% ==========================================
+    %% SELLER & ADMIN PLATFORM INTERACTIONS (ADDED)
+    %% ==========================================
+    
+    StartSeller((Seller Portal)):::startend --> SellInit[Seller Landing Dashboard]
+    SellInit --> SellCheck{"Account Status?"}:::decision
+    
+    SellCheck -- "New Seller" --> SD_SellReg["[ref] Seller Registration Seq"]:::ref
+    SD_SellReg --> SD_KYC["[ref] KYC & Business Verification API Seq"]:::ref
+    
+    SD_KYC --> KYCResult{"KYC Status?"}:::decision
+    KYCResult -- "Failed" --> SD_KYCBlock["[ref] Seller Account Blocked Seq"]:::error
+    SD_KYCBlock --> SellEnd((End Seller Session)):::startend
+    
+    KYCResult -- "Manual Review" --> SD_AdminKYC["[ref] Admin Compliance Verification Seq"]:::ref2
+    SD_AdminKYC --> AdminKYCDecision{"Approved?"}:::decision
+    AdminKYCDecision -- No --> SD_KYCBlock
+    AdminKYCDecision -- Yes --> SD_BankSetup["[ref] Bank Account & Payout Setup Seq"]:::ref
+    
+    KYCResult -- "Auto-Approved" --> SD_BankSetup
+    
+    SD_BankSetup --> SD_SellerDash["[ref] Load Seller Dashboard Seq"]:::ref
+    SellCheck -- "Active Seller" --> SD_SellerDash
+    
+    %% --- Seller Operations ---
+    SD_SellerDash --> SellAction{"Seller Action?"}:::decision
+    
+    SellAction -- "Add Product" --> SD_BulkUpload["[ref] CSV Bulk Upload Engine Seq"]:::ref
+    SD_BulkUpload --> SD_ImageProcess["[ref] Async Image Compression & CDN Seq"]:::ref
+    SD_ImageProcess --> SD_AI_Tags["[ref] AI Auto-Tagging & SEO Gen Seq"]:::ref
+    SD_AI_Tags --> SD_AdminApproval["[ref] Admin Catalog Moderation Seq"]:::ref2
+    
+    SD_AdminApproval --> ModDecision{"Moderator Decision?"}:::decision
+    ModDecision -- "Reject" --> SD_ListReject["[ref] Send Rejection Notice Seq"]:::error
+    SD_ListReject --> SD_SellerDash
+    ModDecision -- "Approve" --> SD_ListPublish["[ref] Publish to ElasticSearch Seq"]:::ref
+    SD_ListPublish --> SD_SellerDash
+    
+    SellAction -- "Manage Orders" --> SD_SellOrders["[ref] Seller Order Ledger Seq"]:::ref
+    SD_SellOrders --> ActionOrder{"Order Action?"}:::decision
+    ActionOrder -- "Print Label" --> SD_SellLabel["[ref] Generate Merchant Label Seq"]:::ref
+    ActionOrder -- "Request Payout" --> SD_Payout["[ref] Stripe Connect Payout Seq"]:::ref
+    
+    SD_SellLabel --> SD_SellerDash
+    SD_Payout --> SD_SellerDash
+    
+    SellAction -- "Analytics" --> SD_SellStats["[ref] Generate Sales Report Seq"]:::ref
+    SD_SellStats --> SD_SellerDash
+
+    %% --- Admin Global Operations ---
+    StartAdmin((Sys Admin Portal)):::startend --> AdminInit[Admin Login]
+    AdminInit --> SD_AdminAuth["[ref] Admin MFA & VPN Auth Seq"]:::ref
+    SD_AdminAuth --> AdminAction{"Admin Task?"}:::decision
+    
+    AdminAction -- "Manage Users" --> SD_UserMod["[ref] User Moderation Engine Seq"]:::ref
+    SD_UserMod --> Suspend{"Action?"}:::decision
+    Suspend -- "Ban User" --> SD_Ban["[ref] Revoke JWT & Blacklist IP Seq"]:::error
+    Suspend -- "Reset Pwd" --> SD_AdminPwd["[ref] Force Password Reset Seq"]:::ref
+    
+    AdminAction -- "Platform Config" --> SD_Config["[ref] Feature Flag & Tax Config Seq"]:::ref
+    SD_Config --> SD_CachePurge["[ref] Purge Redis/CDN Caches Seq"]:::ref
+    
+    AdminAction -- "System Health" --> SD_APM["[ref] Datadog/NewRelic APM Dashboard Seq"]:::ref
+    
+    SD_Ban --> AdminEnd((End Admin Session)):::startend
+    SD_AdminPwd --> AdminEnd
+    SD_CachePurge --> AdminEnd
+    SD_APM --> AdminEnd
+    SellAction -- "Logout" --> SellEnd

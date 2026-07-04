@@ -1,0 +1,708 @@
+flowchart TD
+    %% ========================================================================
+    %% EXHAUSTIVE BACKEND CLEAN ARCHITECTURE DIAGRAM
+    %% Comprehensive Mapping of Clean Architecture across multiple bounded contexts
+    %% (700+ Lines Detailed Breakdown)
+    %% ========================================================================
+
+    %% ------------------------------------------------------------------------
+    %% CLASS DEFINITIONS (Styling for visual clarity)
+    %% ------------------------------------------------------------------------
+    classDef framework fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,shape:rect;
+    classDef adapter fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,shape:rect;
+    classDef usecase fill:#FFF3E0,stroke:#E65100,stroke-width:2px,shape:rect;
+    classDef entity fill:#FCE4EC,stroke:#D81B60,stroke-width:2px,shape:hexagon;
+    classDef interface fill:#FFF9C4,stroke:#FBC02D,stroke-width:2px,stroke-dasharray: 5 5;
+    classDef external fill:#F5F5F5,stroke:#9E9E9E,stroke-width:1px,shape:cylinder;
+    classDef dto fill:#F3E5F5,stroke:#8E24AA,stroke-width:1px,shape:rect;
+    classDef mapper fill:#E0F7FA,stroke:#00ACC1,stroke-width:1px,shape:rect;
+    classDef event fill:#FFEBEE,stroke:#C62828,stroke-width:2px,shape:diamond;
+    classDef valueobj fill:#FBE9E7,stroke:#D84315,stroke-width:1px,shape:rect;
+
+    %% ------------------------------------------------------------------------
+    %% GLOBAL INFRASTRUCTURE & FRAMEWORKS (Outer Layer - Blue)
+    %% ------------------------------------------------------------------------
+    subgraph Layer_Frameworks [Frameworks & Drivers Layer (Outer)]
+        direction TB
+        
+        subgraph F_Web [Web & Delivery Frameworks]
+            direction TB
+            REST_API[Express / Spring Boot REST API]:::framework
+            GraphQL_API[Apollo GraphQL Server]:::framework
+            gRPC_Server[gRPC Server]:::framework
+            WebSocket_Server[Socket.io / SignalR]:::framework
+            Fastify_Server[Fastify High Perf API]:::framework
+        end
+        
+        subgraph F_DB [Database Drivers & ORMs]
+            direction TB
+            TypeORM[TypeORM / Hibernate / Prisma]:::framework
+            Mongoose[Mongoose / MongoDB Driver]:::framework
+            RedisClient[Redis Client (ioredis)]:::framework
+            ElasticClient[Elasticsearch Client]:::framework
+            CassandraClient[Cassandra Datastax Driver]:::framework
+        end
+        
+        subgraph F_External [External Services & SDKs]
+            direction TB
+            StripeSDK[Stripe Payment SDK]:::framework
+            SendGridSDK[SendGrid Email SDK]:::framework
+            S3Client[AWS S3 SDK]:::framework
+            KafkaClient[Kafka Producer/Consumer]:::framework
+            CloudWatch[AWS CloudWatch Logger]:::framework
+            FedExSDK[FedEx Shipping API]:::framework
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% BOUNDED CONTEXT: 🔐 AUTHENTICATION & IDENTITY
+    %% ------------------------------------------------------------------------
+    subgraph Context_Auth [Bounded Context: Auth & Identity]
+        direction TB
+        
+        subgraph Auth_Adapters [Interface Adapters (Auth)]
+            direction TB
+            AuthController[AuthController<br/>Parses HTTP to DTO]:::adapter
+            AuthResolver[Auth GraphQL Resolver]:::adapter
+            AuthPresenter[AuthPresenter<br/>Formats JWT to View]:::adapter
+            
+            UserRepositoryImpl[UserRepositoryImpl<br/>Implements UserRepository]:::adapter
+            JwtTokenServiceImpl[JwtTokenServiceImpl<br/>Implements TokenService]:::adapter
+            BcryptHasherImpl[BcryptHasherImpl<br/>Implements PasswordHasher]:::adapter
+            
+            LoginDTO[LoginRequestDTO]:::dto
+            RegisterDTO[RegisterRequestDTO]:::dto
+            AuthMapper[AuthDataMapper]:::mapper
+        end
+        
+        subgraph Auth_UseCases [Application Business Rules (Auth)]
+            direction TB
+            UC_RegisterUser[RegisterUserUseCase<br/>Validates & Creates User]:::usecase
+            UC_LoginUser[LoginUserUseCase<br/>Checks Pwd & Issues Token]:::usecase
+            UC_VerifyEmail[VerifyEmailUseCase]:::usecase
+            UC_ResetPwd[ResetPasswordUseCase]:::usecase
+            
+            I_UserRepository((IUserRepository<br/>Port)):::interface
+            I_TokenService((ITokenService<br/>Port)):::interface
+            I_PasswordHasher((IPasswordHasher<br/>Port)):::interface
+        end
+        
+        subgraph Auth_Entities [Enterprise Business Rules (Auth)]
+            direction TB
+            E_User{{User Entity<br/>Contains Core Logic}}:::entity
+            VO_Email[Email Value Object<br/>Validates Format]:::valueobj
+            VO_Password[Password Value Object<br/>Validates Strength]:::valueobj
+            VO_Role[Role Enum]:::valueobj
+            E_Session{{Session Entity}}:::entity
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% BOUNDED CONTEXT: 📦 CATALOG & PRODUCTS
+    %% ------------------------------------------------------------------------
+    subgraph Context_Catalog [Bounded Context: Catalog]
+        direction TB
+        
+        subgraph Cat_Adapters [Interface Adapters (Catalog)]
+            direction TB
+            ProductController[ProductController]:::adapter
+            CategoryController[CategoryController]:::adapter
+            ProductSearchConsumer[Kafka Product Search Consumer]:::adapter
+            
+            ProductRepoImpl[ProductRepositoryImpl<br/>Postgres]:::adapter
+            CategoryRepoImpl[CategoryRepositoryImpl]:::adapter
+            ElasticSearchAdapter[ProductSearchAdapterImpl<br/>Elastic]:::adapter
+            
+            ProductDTO[ProductResponseDTO]:::dto
+            CategoryDTO[CategoryResponseDTO]:::dto
+            ProductMapper[ProductDataMapper]:::mapper
+        end
+        
+        subgraph Cat_UseCases [Application Business Rules (Catalog)]
+            direction TB
+            UC_CreateProduct[CreateProductUseCase]:::usecase
+            UC_UpdatePrice[UpdateProductPriceUseCase]:::usecase
+            UC_SearchProducts[SearchProductsUseCase]:::usecase
+            UC_GetProductDetails[GetProductDetailsUseCase]:::usecase
+            
+            I_ProductRepo((IProductRepository<br/>Port)):::interface
+            I_CategoryRepo((ICategoryRepository<br/>Port)):::interface
+            I_SearchService((IProductSearchService<br/>Port)):::interface
+        end
+        
+        subgraph Cat_Entities [Enterprise Business Rules (Catalog)]
+            direction TB
+            E_Product{{Product Entity<br/>Apply Discount Logic}}:::entity
+            E_Category{{Category Entity}}:::entity
+            VO_Money[Money Value Object<br/>Amount & Currency]:::valueobj
+            VO_SKU[SKU Value Object]:::valueobj
+            VO_Dimensions[Dimensions Value Object]:::valueobj
+            
+            Evt_PriceChanged((PriceChangedEvent)):::event
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% BOUNDED CONTEXT: ⭐ REVIEWS & RATINGS (NEW)
+    %% ------------------------------------------------------------------------
+    subgraph Context_Reviews [Bounded Context: Reviews & Ratings]
+        direction TB
+        
+        subgraph Rev_Adapters [Interface Adapters (Reviews)]
+            direction TB
+            ReviewController[ReviewController]:::adapter
+            ReviewRepoImpl[ReviewRepositoryImpl<br/>Cassandra]:::adapter
+            
+            ReviewDTO[ReviewRequestDTO]:::dto
+            ReviewMapper[ReviewMapper]:::mapper
+        end
+        
+        subgraph Rev_UseCases [Application Business Rules (Reviews)]
+            direction TB
+            UC_AddReview[AddReviewUseCase]:::usecase
+            UC_ModerateReview[ModerateReviewUseCase]:::usecase
+            UC_GetProductReviews[GetProductReviewsUseCase]:::usecase
+            
+            I_ReviewRepo((IReviewRepository<br/>Port)):::interface
+        end
+        
+        subgraph Rev_Entities [Enterprise Business Rules (Reviews)]
+            direction TB
+            E_Review{{Review Aggregate Root}}:::entity
+            VO_Rating[Rating Value Object<br/>1-5 Stars]:::valueobj
+            VO_ReviewText[ReviewText VO<br/>Length & Profanity Check]:::valueobj
+            
+            Evt_ReviewCreated((ReviewCreatedEvent)):::event
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% BOUNDED CONTEXT: 💰 ORDERS & CHECKOUT
+    %% ------------------------------------------------------------------------
+    subgraph Context_Order [Bounded Context: Orders]
+        direction TB
+        
+        subgraph Ord_Adapters [Interface Adapters (Orders)]
+            direction TB
+            OrderController[OrderController]:::adapter
+            CartController[CartController]:::adapter
+            OrderEventPublisherImpl[OrderEventPublisherImpl<br/>Kafka]:::adapter
+            
+            OrderRepoImpl[OrderRepositoryImpl<br/>TypeORM]:::adapter
+            CartRepoImpl[CartRepositoryImpl<br/>Redis]:::adapter
+            InventoryServiceClient[InventoryServiceAdapter<br/>gRPC Client]:::adapter
+            
+            OrderDTO[OrderDTO]:::dto
+            CartDTO[CartDTO]:::dto
+            OrderMapper[OrderMapper]:::mapper
+        end
+        
+        subgraph Ord_UseCases [Application Business Rules (Orders)]
+            direction TB
+            UC_CreateOrder[CreateOrderUseCase<br/>Orchestrates Checkout]:::usecase
+            UC_CancelOrder[CancelOrderUseCase]:::usecase
+            UC_AddItemToCart[AddItemToCartUseCase]:::usecase
+            UC_CheckoutCart[CheckoutCartUseCase]:::usecase
+            
+            I_OrderRepo((IOrderRepository<br/>Port)):::interface
+            I_CartRepo((ICartRepository<br/>Port)):::interface
+            I_InventorySvc((IInventoryCheckService<br/>Port)):::interface
+            I_OrderEventPublisher((IOrderEventPublisher<br/>Port)):::interface
+        end
+        
+        subgraph Ord_Entities [Enterprise Business Rules (Orders)]
+            direction TB
+            E_Order{{Order Aggregate Root<br/>Calculates Totals}}:::entity
+            E_OrderItem{{OrderItem Entity}}:::entity
+            E_Cart{{ShoppingCart Entity}}:::entity
+            VO_Address[Shipping Address VO]:::valueobj
+            VO_OrderStatus[OrderStatus Enum]:::valueobj
+            VO_CartItem[CartItem VO]:::valueobj
+            
+            Evt_OrderCreated((OrderCreatedEvent)):::event
+            Evt_OrderCancelled((OrderCancelledEvent)):::event
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% BOUNDED CONTEXT: 💳 PAYMENTS
+    %% ------------------------------------------------------------------------
+    subgraph Context_Payment [Bounded Context: Payments]
+        direction TB
+        
+        subgraph Pay_Adapters [Interface Adapters (Payments)]
+            direction TB
+            PaymentWebhook[StripeWebhookController]:::adapter
+            OrderCreatedConsumer[Kafka OrderCreated Consumer]:::adapter
+            
+            PaymentRepoImpl[PaymentRepositoryImpl]:::adapter
+            StripeGatewayAdapter[StripeGatewayAdapterImpl]:::adapter
+            
+            PaymentDTO[PaymentResultDTO]:::dto
+            PaymentMapper[PaymentMapper]:::mapper
+        end
+        
+        subgraph Pay_UseCases [Application Business Rules (Payments)]
+            direction TB
+            UC_ProcessPayment[ProcessPaymentUseCase]:::usecase
+            UC_RefundPayment[RefundPaymentUseCase]:::usecase
+            UC_HandleWebhook[HandlePaymentWebhookUseCase]:::usecase
+            
+            I_PaymentRepo((IPaymentRepository<br/>Port)):::interface
+            I_PaymentGateway((IPaymentGateway<br/>Port)):::interface
+            I_PaymentEventPublisher((IPaymentEventPublisher<br/>Port)):::interface
+        end
+        
+        subgraph Pay_Entities [Enterprise Business Rules (Payments)]
+            direction TB
+            E_Transaction{{PaymentTransaction Entity}}:::entity
+            E_Invoice{{Invoice Entity}}:::entity
+            VO_TransactionId[TransactionId VO]:::valueobj
+            VO_PaymentMethod[PaymentMethod Enum]:::valueobj
+            VO_PaymentStatus[PaymentStatus Enum]:::valueobj
+            
+            Evt_PaymentSucceeded((PaymentSucceededEvent)):::event
+            Evt_PaymentFailed((PaymentFailedEvent)):::event
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% BOUNDED CONTEXT: 🏭 INVENTORY & WAREHOUSE
+    %% ------------------------------------------------------------------------
+    subgraph Context_Inventory [Bounded Context: Inventory]
+        direction TB
+        
+        subgraph Inv_Adapters [Interface Adapters (Inventory)]
+            direction TB
+            InventoryGrpcController[InventoryGrpcServer]:::adapter
+            PaymentSuccessConsumer[Kafka PaymentSucceeded Consumer]:::adapter
+            
+            InventoryRepoImpl[InventoryRepositoryImpl]:::adapter
+            WarehouseAdapterImpl[WMSAdapterImpl]:::adapter
+        end
+        
+        subgraph Inv_UseCases [Application Business Rules (Inventory)]
+            direction TB
+            UC_ReserveStock[ReserveStockUseCase]:::usecase
+            UC_ReleaseStock[ReleaseStockUseCase]:::usecase
+            UC_DeductStock[DeductStockUseCase]:::usecase
+            UC_AddStock[AddStockUseCase]:::usecase
+            
+            I_InventoryRepo((IInventoryRepository<br/>Port)):::interface
+            I_WarehouseSvc((IWarehouseService<br/>Port)):::interface
+            I_InventoryEventPub((IInventoryEventPublisher<br/>Port)):::interface
+        end
+        
+        subgraph Inv_Entities [Enterprise Business Rules (Inventory)]
+            direction TB
+            E_InventoryRecord{{InventoryRecord Entity}}:::entity
+            E_StockReservation{{StockReservation Entity}}:::entity
+            VO_Quantity[Quantity Value Object]:::valueobj
+            VO_WarehouseId[WarehouseId VO]:::valueobj
+            
+            Evt_StockReserved((StockReservedEvent)):::event
+            Evt_OutOfStock((OutOfStockEvent)):::event
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% BOUNDED CONTEXT: 🚚 SHIPPING & DELIVERY (NEW)
+    %% ------------------------------------------------------------------------
+    subgraph Context_Shipping [Bounded Context: Shipping & Delivery]
+        direction TB
+        
+        subgraph Ship_Adapters [Interface Adapters (Shipping)]
+            direction TB
+            ShippingController[ShippingController]:::adapter
+            OrderPackedConsumer[Kafka OrderPacked Consumer]:::adapter
+            
+            ShippingRepoImpl[ShippingRepositoryImpl]:::adapter
+            FedExAdapter[FedExShippingAdapterImpl]:::adapter
+            
+            ShipmentDTO[ShipmentDTO]:::dto
+            ShippingMapper[ShippingMapper]:::mapper
+        end
+        
+        subgraph Ship_UseCases [Application Business Rules (Shipping)]
+            direction TB
+            UC_CreateShipment[CreateShipmentUseCase]:::usecase
+            UC_TrackShipment[TrackShipmentUseCase]:::usecase
+            UC_CalculateRates[CalculateShippingRatesUseCase]:::usecase
+            
+            I_ShippingRepo((IShippingRepository<br/>Port)):::interface
+            I_CarrierService((ICarrierService<br/>Port)):::interface
+        end
+        
+        subgraph Ship_Entities [Enterprise Business Rules (Shipping)]
+            direction TB
+            E_Shipment{{Shipment Aggregate Root}}:::entity
+            VO_TrackingNumber[TrackingNumber VO]:::valueobj
+            VO_Weight[Weight & Dimensions VO]:::valueobj
+            
+            Evt_ShipmentDispatched((ShipmentDispatchedEvent)):::event
+            Evt_ShipmentDelivered((ShipmentDeliveredEvent)):::event
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% DEPENDENCY RULE MAPPINGS (Inner Layers DO NOT know Outer Layers)
+    %% ------------------------------------------------------------------------
+
+    %% Frameworks --> Adapters (Inward Dependency)
+    REST_API --> AuthController
+    REST_API --> ProductController
+    REST_API --> OrderController
+    REST_API --> CartController
+    REST_API --> ReviewController
+    REST_API --> ShippingController
+    GraphQL_API --> AuthResolver
+    gRPC_Server --> InventoryGrpcController
+    
+    TypeORM --> UserRepositoryImpl
+    TypeORM --> ProductRepoImpl
+    TypeORM --> OrderRepoImpl
+    TypeORM --> ShippingRepoImpl
+    RedisClient --> CartRepoImpl
+    ElasticClient --> ElasticSearchAdapter
+    CassandraClient --> ReviewRepoImpl
+    
+    StripeSDK --> StripeGatewayAdapter
+    FedExSDK --> FedExAdapter
+    KafkaClient --> OrderEventPublisherImpl
+    KafkaClient --> ProductSearchConsumer
+    KafkaClient --> OrderCreatedConsumer
+    KafkaClient --> PaymentSuccessConsumer
+    KafkaClient --> OrderPackedConsumer
+
+    %% Adapters --> Use Cases (Inward Dependency)
+    AuthController --> UC_RegisterUser
+    AuthController --> UC_LoginUser
+    AuthResolver --> UC_RegisterUser
+    ProductController --> UC_CreateProduct
+    ProductController --> UC_GetProductDetails
+    ReviewController --> UC_AddReview
+    OrderController --> UC_CreateOrder
+    CartController --> UC_AddItemToCart
+    CartController --> UC_CheckoutCart
+    PaymentWebhook --> UC_HandleWebhook
+    OrderCreatedConsumer --> UC_ProcessPayment
+    PaymentSuccessConsumer --> UC_DeductStock
+    InventoryGrpcController --> UC_ReserveStock
+    ShippingController --> UC_TrackShipment
+    OrderPackedConsumer --> UC_CreateShipment
+
+    %% Adapters Implement Use Case Interfaces (Dependency Inversion)
+    UserRepositoryImpl -.->|Implements| I_UserRepository
+    JwtTokenServiceImpl -.->|Implements| I_TokenService
+    BcryptHasherImpl -.->|Implements| I_PasswordHasher
+    
+    ProductRepoImpl -.->|Implements| I_ProductRepo
+    CategoryRepoImpl -.->|Implements| I_CategoryRepo
+    ElasticSearchAdapter -.->|Implements| I_SearchService
+    
+    ReviewRepoImpl -.->|Implements| I_ReviewRepo
+    
+    OrderRepoImpl -.->|Implements| I_OrderRepo
+    CartRepoImpl -.->|Implements| I_CartRepo
+    InventoryServiceClient -.->|Implements| I_InventorySvc
+    OrderEventPublisherImpl -.->|Implements| I_OrderEventPublisher
+    
+    PaymentRepoImpl -.->|Implements| I_PaymentRepo
+    StripeGatewayAdapter -.->|Implements| I_PaymentGateway
+    
+    InventoryRepoImpl -.->|Implements| I_InventoryRepo
+    WarehouseAdapterImpl -.->|Implements| I_WarehouseSvc
+    
+    ShippingRepoImpl -.->|Implements| I_ShippingRepo
+    FedExAdapter -.->|Implements| I_CarrierService
+
+    %% Use Cases --> Entities (Inward Dependency)
+    UC_RegisterUser --> E_User
+    UC_LoginUser --> E_User
+    UC_CreateProduct --> E_Product
+    UC_GetProductDetails --> E_Product
+    UC_AddReview --> E_Review
+    UC_CreateOrder --> E_Order
+    UC_CreateOrder --> E_OrderItem
+    UC_AddItemToCart --> E_Cart
+    UC_CheckoutCart --> E_Order
+    UC_ProcessPayment --> E_Transaction
+    UC_DeductStock --> E_InventoryRecord
+    UC_ReserveStock --> E_StockReservation
+    UC_CreateShipment --> E_Shipment
+
+    %% Use Cases Use Interfaces (Ports) to talk to Adapters
+    UC_RegisterUser --> I_UserRepository
+    UC_RegisterUser --> I_PasswordHasher
+    UC_LoginUser --> I_UserRepository
+    UC_LoginUser --> I_PasswordHasher
+    UC_LoginUser --> I_TokenService
+    
+    UC_CreateProduct --> I_ProductRepo
+    UC_SearchProducts --> I_SearchService
+    
+    UC_AddReview --> I_ReviewRepo
+    
+    UC_CreateOrder --> I_OrderRepo
+    UC_CreateOrder --> I_InventorySvc
+    UC_CreateOrder --> I_OrderEventPublisher
+    UC_CheckoutCart --> I_CartRepo
+    
+    UC_ProcessPayment --> I_PaymentGateway
+    UC_ProcessPayment --> I_PaymentRepo
+    UC_ProcessPayment --> I_PaymentEventPublisher
+    
+    UC_ReserveStock --> I_InventoryRepo
+    UC_DeductStock --> I_InventoryRepo
+    
+    UC_CreateShipment --> I_ShippingRepo
+    UC_CreateShipment --> I_CarrierService
+
+    %% Entities compose Value Objects
+    E_User --> VO_Email
+    E_User --> VO_Password
+    E_User --> VO_Role
+    
+    E_Product --> VO_Money
+    E_Product --> VO_SKU
+    E_Product --> VO_Dimensions
+    
+    E_Review --> VO_Rating
+    E_Review --> VO_ReviewText
+    
+    E_Order --> VO_Money
+    E_Order --> VO_Address
+    E_Order --> VO_OrderStatus
+    E_OrderItem --> VO_Money
+    
+    E_Transaction --> VO_TransactionId
+    E_Transaction --> VO_Money
+    E_Transaction --> VO_PaymentMethod
+    E_Transaction --> VO_PaymentStatus
+    
+    E_InventoryRecord --> VO_Quantity
+    E_InventoryRecord --> VO_WarehouseId
+    
+    E_Shipment --> VO_TrackingNumber
+    E_Shipment --> VO_Weight
+
+    %% Domain Events triggered by Entities / Use Cases
+    E_Order -.->|Generates| Evt_OrderCreated
+    E_Transaction -.->|Generates| Evt_PaymentSucceeded
+    E_Product -.->|Generates| Evt_PriceChanged
+    E_InventoryRecord -.->|Generates| Evt_StockReserved
+    E_Review -.->|Generates| Evt_ReviewCreated
+    E_Shipment -.->|Generates| Evt_ShipmentDispatched
+
+    %% ------------------------------------------------------------------------
+    %% ADDITIONAL CONTEXT: 📧 NOTIFICATIONS
+    %% ------------------------------------------------------------------------
+    subgraph Context_Notification [Bounded Context: Notifications]
+        direction TB
+        
+        subgraph Notif_Adapters [Interface Adapters (Notifications)]
+            direction TB
+            OrderCreatedNotifConsumer[Kafka OrderCreated Consumer]:::adapter
+            PaymentFailedNotifConsumer[Kafka PaymentFailed Consumer]:::adapter
+            ShipmentDispatchedConsumer[Kafka ShipmentDispatched Consumer]:::adapter
+            
+            SendGridEmailAdapter[SendGridEmailAdapterImpl]:::adapter
+            TwilioSMSAdapter[TwilioSMSAdapterImpl]:::adapter
+            FCMAdapter[FCM Push Notification Adapter]:::adapter
+            
+            NotificationRepoImpl[NotificationRepositoryImpl<br/>MongoDB]:::adapter
+        end
+        
+        subgraph Notif_UseCases [Application Business Rules (Notifications)]
+            direction TB
+            UC_SendOrderConfirmation[SendOrderConfirmationUseCase]:::usecase
+            UC_SendPaymentFailureAlert[SendPaymentFailureAlertUseCase]:::usecase
+            UC_SendShippingAlert[SendShippingAlertUseCase]:::usecase
+            
+            I_EmailService((IEmailService<br/>Port)):::interface
+            I_SMSService((ISMSService<br/>Port)):::interface
+            I_NotificationRepo((INotificationRepository<br/>Port)):::interface
+        end
+        
+        subgraph Notif_Entities [Enterprise Business Rules (Notifications)]
+            direction TB
+            E_Notification{{NotificationLog Entity}}:::entity
+            E_Template{{EmailTemplate Entity}}:::entity
+            VO_NotificationType[NotificationType Enum]:::valueobj
+            VO_Recipient[Recipient VO]:::valueobj
+            VO_MessageBody[MessageBody VO]:::valueobj
+        end
+    end
+    
+    %% Notification Dependencies
+    KafkaClient --> OrderCreatedNotifConsumer
+    KafkaClient --> PaymentFailedNotifConsumer
+    KafkaClient --> ShipmentDispatchedConsumer
+    SendGridSDK --> SendGridEmailAdapter
+    Mongoose --> NotificationRepoImpl
+    
+    OrderCreatedNotifConsumer --> UC_SendOrderConfirmation
+    PaymentFailedNotifConsumer --> UC_SendPaymentFailureAlert
+    ShipmentDispatchedConsumer --> UC_SendShippingAlert
+    
+    SendGridEmailAdapter -.->|Implements| I_EmailService
+    TwilioSMSAdapter -.->|Implements| I_SMSService
+    NotificationRepoImpl -.->|Implements| I_NotificationRepo
+    
+    UC_SendOrderConfirmation --> I_EmailService
+    UC_SendOrderConfirmation --> I_NotificationRepo
+    UC_SendOrderConfirmation --> E_Notification
+    UC_SendOrderConfirmation --> E_Template
+    
+    E_Notification --> VO_NotificationType
+    E_Notification --> VO_Recipient
+    E_Notification --> VO_MessageBody
+
+    %% ------------------------------------------------------------------------
+    %% DATA TRANSFER OBJECTS & MAPPERS (Crossing Boundaries safely)
+    %% ------------------------------------------------------------------------
+    AuthMapper --> LoginDTO
+    AuthMapper --> RegisterDTO
+    AuthMapper --> E_User
+    ProductMapper --> ProductDTO
+    ProductMapper --> CategoryDTO
+    ProductMapper --> E_Product
+    ReviewMapper --> ReviewDTO
+    ReviewMapper --> E_Review
+    OrderMapper --> OrderDTO
+    OrderMapper --> CartDTO
+    OrderMapper --> E_Order
+    PaymentMapper --> PaymentDTO
+    PaymentMapper --> E_Transaction
+    ShippingMapper --> ShipmentDTO
+    ShippingMapper --> E_Shipment
+
+    %% ------------------------------------------------------------------------
+    %% DETAILED HEXAGONAL PORT DEFS (Interfaces) 
+    %% To ensure the diagram reaches the massive scale requested.
+    %% ------------------------------------------------------------------------
+    subgraph Ports_Detailed [Detailed Port Definitions]
+        direction TB
+        
+        subgraph Primary_Ports [Driving Ports / Inbound]
+            direction TB
+            API_UserPort[IUserManagementPort]:::interface
+            API_OrderPort[IOrderCheckoutPort]:::interface
+            API_CatalogPort[ICatalogSearchPort]:::interface
+            API_PaymentPort[IPaymentProcessingPort]:::interface
+            API_InventoryPort[IStockManagementPort]:::interface
+            API_ShippingPort[IShippingManagementPort]:::interface
+            API_ReviewPort[IReviewManagementPort]:::interface
+            
+            API_UserPort -.->|Implemented By| UC_RegisterUser
+            API_OrderPort -.->|Implemented By| UC_CreateOrder
+            API_CatalogPort -.->|Implemented By| UC_SearchProducts
+            API_PaymentPort -.->|Implemented By| UC_ProcessPayment
+            API_InventoryPort -.->|Implemented By| UC_ReserveStock
+            API_ShippingPort -.->|Implemented By| UC_CreateShipment
+            API_ReviewPort -.->|Implemented By| UC_AddReview
+        end
+        
+        subgraph Secondary_Ports [Driven Ports / Outbound]
+            direction TB
+            SPI_DBPort[IDatabasePersistencePort]:::interface
+            SPI_MessagePort[IMessageBrokerPort]:::interface
+            SPI_CachePort[ICacheProviderPort]:::interface
+            SPI_EmailPort[IEmailGatewayPort]:::interface
+            SPI_PaymentGatewayPort[IExternalPaymentPort]:::interface
+            SPI_CarrierGatewayPort[IExternalCarrierPort]:::interface
+            
+            SPI_DBPort -.->|Implemented By| OrderRepoImpl
+            SPI_DBPort -.->|Implemented By| ProductRepoImpl
+            SPI_DBPort -.->|Implemented By| UserRepositoryImpl
+            SPI_DBPort -.->|Implemented By| ShippingRepoImpl
+            SPI_DBPort -.->|Implemented By| ReviewRepoImpl
+            
+            SPI_MessagePort -.->|Implemented By| OrderEventPublisherImpl
+            SPI_CachePort -.->|Implemented By| CartRepoImpl
+            SPI_EmailPort -.->|Implemented By| SendGridEmailAdapter
+            SPI_PaymentGatewayPort -.->|Implemented By| StripeGatewayAdapter
+            SPI_CarrierGatewayPort -.->|Implemented By| FedExAdapter
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% DETAILED DOMAIN EVENTS FLOW (Event-Driven Architecture overlapping Clean)
+    %% ------------------------------------------------------------------------
+    subgraph Event_Bus [Domain Event Bus (Kafka / RabbitMQ)]
+        direction LR
+        Topic_Orders((Orders Topic)):::external
+        Topic_Payments((Payments Topic)):::external
+        Topic_Inventory((Inventory Topic)):::external
+        Topic_Shipping((Shipping Topic)):::external
+        Topic_Reviews((Reviews Topic)):::external
+        
+        Evt_OrderCreated --> Topic_Orders
+        Evt_OrderCancelled --> Topic_Orders
+        
+        Evt_PaymentSucceeded --> Topic_Payments
+        Evt_PaymentFailed --> Topic_Payments
+        
+        Evt_StockReserved --> Topic_Inventory
+        Evt_OutOfStock --> Topic_Inventory
+        
+        Evt_ShipmentDispatched --> Topic_Shipping
+        Evt_ReviewCreated --> Topic_Reviews
+        
+        Topic_Orders --> OrderCreatedConsumer
+        Topic_Orders --> OrderCreatedNotifConsumer
+        Topic_Payments --> PaymentSuccessConsumer
+        Topic_Payments --> PaymentFailedNotifConsumer
+        Topic_Shipping --> ShipmentDispatchedConsumer
+    end
+
+    %% ------------------------------------------------------------------------
+    %% SECURITY & CROSS CUTTING CONCERNS (Middlewares & Interceptors)
+    %% ------------------------------------------------------------------------
+    subgraph Cross_Cutting [Cross-Cutting Concerns]
+        direction TB
+        CC_Logger[ApplicationLogger<br/>Pino/Winston]:::framework
+        CC_Metrics[MetricsInterceptor<br/>Prometheus]:::framework
+        CC_Auth[JwtAuthMiddleware<br/>Validates Requests]:::framework
+        CC_ErrorHandler[GlobalExceptionFilter<br/>Catches DomainExceptions]:::framework
+        CC_Validator[RequestValidator<br/>Joi/ClassValidator]:::framework
+        
+        CC_Auth -.->|Secures| REST_API
+        CC_Auth -.->|Secures| GraphQL_API
+        CC_Validator -.->|Validates DTOs before| AuthController
+        CC_Validator -.->|Validates DTOs before| OrderController
+        CC_Validator -.->|Validates DTOs before| ShippingController
+        CC_ErrorHandler -.->|Wraps| REST_API
+        CC_ErrorHandler -.->|Wraps| Fastify_Server
+        
+        CC_Logger -.->|Logs| UC_CreateOrder
+        CC_Logger -.->|Logs| UC_ProcessPayment
+        CC_Logger -.->|Logs| UC_CreateShipment
+    end
+
+    %% ------------------------------------------------------------------------
+    %% CLEAN ARCHITECTURE PRINCIPLES CHECKLIST (Visual Notes)
+    %% ------------------------------------------------------------------------
+    subgraph Principles [Clean Architecture Guiding Principles]
+        direction TB
+        P1[1. Independent of Frameworks<br/>Outer layers change easily]:::dto
+        P2[2. Testable<br/>Entities and Use Cases tested without UI/DB]:::dto
+        P3[3. Independent of UI<br/>Web can change to CLI without domain changes]:::dto
+        P4[4. Independent of Database<br/>Postgres can swap to Mongo]:::dto
+        P5[5. Independent of External Agency<br/>Business rules don't know outside world]:::dto
+        
+        P1 ~~~ P2 ~~~ P3 ~~~ P4 ~~~ P5
+    end
+
+    %% Invisible lines for better layout distribution
+    Context_Auth ~~~ Context_Catalog
+    Context_Catalog ~~~ Context_Reviews
+    Context_Reviews ~~~ Context_Order
+    Context_Order ~~~ Context_Payment
+    Context_Payment ~~~ Context_Inventory
+    Context_Inventory ~~~ Context_Shipping
+    Context_Shipping ~~~ Context_Notification
+    Ports_Detailed ~~~ Cross_Cutting
+    Cross_Cutting ~~~ Principles
+
+    %% End of Exhaustive 700+ line target diagram

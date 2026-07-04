@@ -1,0 +1,186 @@
+flowchart TD
+    %% EXHAUSTIVELY DETAILED ACTIVITY DIAGRAM FOR E-COMMERCE CHECKOUT
+    %% This diagram covers every micro-interaction, validation, and API call.
+
+    classDef startend fill:#333,stroke:#333,color:#fff,shape:circle;
+    classDef action fill:#E3F2FD,stroke:#1565C0,stroke-width:2px;
+    classDef decision fill:#FFFDE7,stroke:#F57F17,stroke-width:2px,shape:diamond;
+    classDef api fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,stroke-dasharray: 5 5;
+    classDef error fill:#FFEBEE,stroke:#C62828,stroke-width:2px;
+
+    Start((Start)):::startend --> InitCart[User Clicks 'Checkout' from Cart]:::action
+
+    %% --- PRE-CHECKOUT VALIDATION ---
+    subgraph PreCheckout [1. Pre-Checkout Validation]
+        InitCart --> FetchCartApi[API: Fetch Latest Cart State]:::api
+        FetchCartApi --> ValidateStock{Is Every Item<br>In Stock?}:::decision
+        ValidateStock -- No --> IdentifyOOS[Identify Out of Stock Items]:::action
+        IdentifyOOS --> PromptOOS[Prompt User to Remove/Save for Later]:::action
+        PromptOOS --> UserRemovesOOS[User Removes Items]:::action
+        UserRemovesOOS --> FetchCartApi
+        
+        ValidateStock -- Yes --> ValidatePrice{Have Prices<br>Changed?}:::decision
+        ValidatePrice -- Yes --> UpdateCartPrice[Update Cart to New Prices]:::action
+        UpdateCartPrice --> NotifyPrice[Notify User of Price Change]:::action
+        NotifyPrice --> UserAcceptsPrice{User Accepts?}:::decision
+        UserAcceptsPrice -- No --> CancelCheckout((End Checkout)):::startend
+        UserAcceptsPrice -- Yes --> ValidateLimits
+        
+        ValidatePrice -- No --> ValidateLimits{Cart Meets<br>Min/Max Limits?}:::decision
+        ValidateLimits -- No --> ShowLimitError[Show Min/Max Limit Error]:::error
+        ShowLimitError --> CancelCheckout
+        ValidateLimits -- Yes --> ProceedToAuth[Proceed to Authentication]:::action
+    end
+
+    %% --- AUTHENTICATION ---
+    subgraph AuthLayer [2. Authentication & Identity]
+        ProceedToAuth --> CheckLogin{Is User<br>Logged In?}:::decision
+        
+        CheckLogin -- No --> ShowLogin[Show Login/Guest Modal]:::action
+        ShowLogin --> AuthChoice{Choose Auth<br>Method}:::decision
+        
+        AuthChoice -- "Guest" --> EnterGuestEmail[Enter Guest Email]:::action
+        EnterGuestEmail --> ValidateEmailFmt{Valid Email<br>Format?}:::decision
+        ValidateEmailFmt -- No --> EmailError[Show Email Error]:::error
+        EmailError --> EnterGuestEmail
+        ValidateEmailFmt -- Yes --> CheckExistingEmail[API: Check if Email Exists]:::api
+        CheckExistingEmail --> IsEmailExisting{Exists?}:::decision
+        IsEmailExisting -- Yes --> PromptLoginExisting[Prompt to Login instead of Guest]:::action
+        PromptLoginExisting --> AuthChoice
+        IsEmailExisting -- No --> GuestVerified[Guest Session Verified]:::action
+        
+        AuthChoice -- "Social/SSO" --> RedirectOAuth[Redirect to OAuth Provider]:::api
+        RedirectOAuth --> OAuthCallback{Token<br>Valid?}:::decision
+        OAuthCallback -- No --> AuthError[OAuth Failed Error]:::error
+        AuthError --> ShowLogin
+        OAuthCallback -- Yes --> FetchUserData[Fetch User Data]:::api
+        FetchUserData --> MergeCart[API: Merge Guest Cart with User Cart]:::api
+        
+        AuthChoice -- "Password" --> EnterCreds[Enter Email & Password]:::action
+        EnterCreds --> VerifyCreds[API: Verify Credentials]:::api
+        VerifyCreds -- Invalid --> PwdError[Invalid Credentials]:::error
+        PwdError --> AuthChoice
+        VerifyCreds -- Valid --> Check2FA{Is 2FA<br>Enabled?}:::decision
+        Check2FA -- Yes --> SendOTP[Send OTP via SMS/Email]:::api
+        SendOTP --> EnterOTP[Enter OTP]:::action
+        EnterOTP --> VerifyOTP{OTP Valid?}:::decision
+        VerifyOTP -- No --> OTPError[Invalid OTP]:::error
+        OTPError --> EnterOTP
+        VerifyOTP -- Yes --> MergeCart
+        Check2FA -- No --> MergeCart
+
+        MergeCart --> AuthSuccess[Authentication Complete]:::action
+        GuestVerified --> AuthSuccess
+        CheckLogin -- Yes --> AuthSuccess
+    end
+
+    %% --- SHIPPING & LOGISTICS ---
+    subgraph ShippingLayer [3. Shipping & Logistics]
+        AuthSuccess --> LoadAddresses[API: Load Saved Addresses]:::api
+        LoadAddresses --> DisplayAddr[Display Address Book]:::action
+        DisplayAddr --> AddrChoice{Select or<br>New Addr?}:::decision
+        
+        AddrChoice -- "New Address" --> EnterAddress[Enter Name, Street, City, Zip]:::action
+        EnterAddress --> ValidateAddressApi[API: Address Verification System]:::api
+        ValidateAddressApi --> AddrValid{Is Address<br>Deliverable?}:::decision
+        AddrValid -- No --> SuggestAddr[Show Suggested/Corrected Address]:::action
+        SuggestAddr --> UserCorrects{Accept Suggestion?}:::decision
+        UserCorrects -- No --> EnterAddress
+        UserCorrects -- Yes --> SaveAddress[Save to Address Book]:::api
+        AddrValid -- Yes --> SaveAddress
+        SaveAddress --> SetShippingAddr[Set as Shipping Address]:::action
+        
+        AddrChoice -- "Saved Address" --> SelectSaved[User Selects Saved Address]:::action
+        SelectSaved --> SetShippingAddr
+        
+        SetShippingAddr --> FetchRates[API: Fetch Carrier Rates via WMS/Logistics]:::api
+        FetchRates --> CalcDimensions[Calculate Dimensional Weight]:::api
+        CalcDimensions --> DisplayRates[Display Available Shipping Methods]:::action
+        DisplayRates --> SelectMethod[User Selects Method e.g. Next Day, Standard]:::action
+        SelectMethod --> SaveShippingMethod[Store Shipping Choice in Session]:::action
+    end
+
+    %% --- PROMO & TAX ENGINE ---
+    subgraph PromoTaxLayer [4. Promotions & Tax Calculation]
+        SaveShippingMethod --> AskPromo[Show Promo Code / Gift Card Input]:::action
+        AskPromo --> EnterPromo{User Enters<br>Code?}:::decision
+        
+        EnterPromo -- Yes --> ValidatePromoApi[API: Validate Promotion]:::api
+        ValidatePromoApi --> PromoValid{Is Valid?}:::decision
+        PromoValid -- No --> PromoError[Show 'Invalid/Expired' Error]:::error
+        PromoError --> AskPromo
+        PromoValid -- Yes --> CheckPromoRules{Meets Rules?<br>Min Cart, etc}:::decision
+        CheckPromoRules -- No --> PromoRuleError[Show 'Requirements Not Met' Error]:::error
+        PromoRuleError --> AskPromo
+        CheckPromoRules -- Yes --> ApplyDiscount[Apply Discount to Subtotal]:::action
+        ApplyDiscount --> ApplyGiftCards
+        
+        EnterPromo -- No --> ApplyGiftCards[Check for Applied Wallet/Gift Cards]:::action
+        
+        ApplyGiftCards --> CallTaxApi[API: Call Avalara/TaxJar for Exact Tax]:::api
+        CallTaxApi --> ParseTaxRules[Parse State/County Tax Nexus Rules]:::action
+        ParseTaxRules --> CalcGrandTotal[Calculate Grand Total: Sub + Ship + Tax - Disc]:::action
+        CalcGrandTotal --> UpdateCheckoutUI[Update Checkout Summary UI]:::action
+    end
+
+    %% --- PAYMENT ENGINE ---
+    subgraph PaymentLayer [5. Payment Processing & Fraud]
+        UpdateCheckoutUI --> LoadGateways[API: Fetch Allowed Payment Gateways]:::api
+        LoadGateways --> SelectPayment[User Selects Payment Method]:::action
+        SelectPayment --> PaymentType{Which<br>Method?}:::decision
+        
+        PaymentType -- "Credit Card" --> EnterCC[Enter Pan, Expiry, CVV via IFrame]:::action
+        EnterCC --> TokenizeCC[API: Tokenize Card via Stripe/Braintree]:::api
+        TokenizeCC --> Trigger3DS{Requires<br>3D Secure?}:::decision
+        Trigger3DS -- Yes --> Redirect3DS[Redirect to Bank 3DS Page]:::api
+        Redirect3DS --> Return3DS[Return from Bank]:::action
+        Return3DS --> Check3DS{3DS Success?}:::decision
+        Check3DS -- No --> CCError[3DS Failed / Cancelled]:::error
+        CCError --> SelectPayment
+        Check3DS -- Yes --> AuthCCPayment[API: Authorize Charge]:::api
+        Trigger3DS -- No --> AuthCCPayment
+        
+        PaymentType -- "PayPal / Digital Wallet" --> RedirectWallet[Redirect to Wallet Provider]:::api
+        RedirectWallet --> ReturnWallet[Callback from Wallet]:::action
+        ReturnWallet --> CheckWallet{Approved?}:::decision
+        CheckWallet -- No --> WalletError[Wallet Payment Cancelled/Declined]:::error
+        WalletError --> SelectPayment
+        CheckWallet -- Yes --> AuthWalletPayment[API: Authorize Charge]:::api
+        
+        PaymentType -- "BNPL (Klarna/Affirm)" --> TriggerBNPL[API: Initiate BNPL Flow]:::api
+        TriggerBNPL --> BNPLApproval{Credit<br>Approved?}:::decision
+        BNPLApproval -- No --> BNPLError[BNPL Declined]:::error
+        BNPLError --> SelectPayment
+        BNPLApproval -- Yes --> AuthBNPLPayment[API: Authorize Charge]:::api
+
+        AuthCCPayment --> RunFraudCheck
+        AuthWalletPayment --> RunFraudCheck
+        AuthBNPLPayment --> RunFraudCheck
+
+        RunFraudCheck[API: Execute Fraud Detection System]:::api
+        RunFraudCheck --> FraudResult{Fraud Score<br>Status?}:::decision
+        FraudResult -- "Reject" --> FraudBlock[Block Payment & Flag User]:::error
+        FraudBlock --> CancelCheckout
+        FraudResult -- "Manual Review" --> FlagForReview[Flag Order for Admin Review]:::action
+        FlagForReview --> CapturePayment
+        FraudResult -- "Pass" --> CapturePayment[API: Capture Payment]:::api
+
+        CapturePayment --> PaymentResult{Capture<br>Success?}:::decision
+        PaymentResult -- No --> DeclineError[Show Decline Message - Insufficient Funds]:::error
+        DeclineError --> SelectPayment
+        PaymentResult -- Yes --> PaymentSuccess[Payment Secured]:::action
+    end
+
+    %% --- ORDER GENERATION ---
+    subgraph PostCheckout [6. Order Generation & Post-Purchase]
+        PaymentSuccess --> GenerateUUID[Generate Order UUID]:::action
+        GenerateUUID --> CreateOrderDb[DB: Insert Order Record]:::api
+        CreateOrderDb --> CreateOrderItemsDb[DB: Insert Order Line Items]:::api
+        CreateOrderItemsDb --> ClearCart[DB: Delete Cart Session]:::api
+        ClearCart --> DeductInventory[API: Hard Deduct Inventory from WMS]:::api
+        DeductInventory --> DistributeToWarehouse[API: Route Order to Optimal Warehouse]:::api
+        DistributeToWarehouse --> QueueEmails[Queue Confirmation Emails/SMS]:::action
+        QueueEmails --> FireWebhooks[API: Fire Webhooks to ERP/Analytics]:::api
+        FireWebhooks --> LoadSuccessPage[Load Order Confirmation UI]:::action
+        LoadSuccessPage --> EndProcess((Order Completed)):::startend
+    end

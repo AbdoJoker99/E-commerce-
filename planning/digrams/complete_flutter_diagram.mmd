@@ -1,0 +1,327 @@
+flowchart TD
+    %% ========================================================================
+    %% EXHAUSTIVE FLUTTER E-COMMERCE ARCHITECTURE DIAGRAM
+    %% Detailed mapping of Clean Architecture, BLoC State Management, Routing, 
+    %% Platform Channels, Networking, and UI Components.
+    %% ========================================================================
+
+    classDef presentation fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,shape:rect;
+    classDef bloc fill:#F3E5F5,stroke:#8E24AA,stroke-width:2px,shape:hexagon;
+    classDef domain fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,shape:rect;
+    classDef data fill:#FFF3E0,stroke:#E65100,stroke-width:2px,shape:cylinder;
+    classDef native fill:#FCE4EC,stroke:#D81B60,stroke-width:2px,shape:rect;
+    classDef di fill:#FFF9C4,stroke:#FBC02D,stroke-width:2px,stroke-dasharray: 5 5;
+    classDef route fill:#E0F7FA,stroke:#00ACC1,stroke-width:2px,shape:rect;
+    classDef widget fill:#F5F5F5,stroke:#9E9E9E,stroke-width:1px,shape:rect;
+    classDef external fill:#ECEFF1,stroke:#607D8B,stroke-width:1px,shape:rect;
+
+    %% ------------------------------------------------------------------------
+    %% 1. APP INITIALIZATION & DEPENDENCY INJECTION
+    %% ------------------------------------------------------------------------
+    subgraph App_Init [Application Bootstrapping & DI]
+        direction TB
+        Main[main.dart<br/>runApp()]:::route
+        FlavorConfig[FlavorConfig<br/>Dev / Staging / Prod]:::di
+        GetIt[GetIt / Injectable<br/>Service Locator]:::di
+        AppWidget[App.dart<br/>MaterialApp.router]:::route
+        ThemeConfig[ThemeData<br/>FlexColorScheme]:::di
+        Localizations[AppLocalizations<br/>flutter_localizations]:::di
+        
+        Main --> FlavorConfig
+        Main --> GetIt
+        Main --> AppWidget
+        AppWidget --> ThemeConfig
+        AppWidget --> Localizations
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 2. ROUTING & NAVIGATION (go_router)
+    %% ------------------------------------------------------------------------
+    subgraph Routing [Routing System (go_router)]
+        direction TB
+        AppRouter[AppRouter.dart<br/>GoRouter instance]:::route
+        AuthGuard[AuthGuard<br/>Redirect if unauthenticated]:::route
+        DeepLinks[Firebase Dynamic Links<br/>AppLinks handle]:::route
+        
+        Route_Splash[/splash]:::route
+        Route_Login[/login]:::route
+        Route_Home[/home]:::route
+        Route_PLP[/category/:id]:::route
+        Route_PDP[/product/:id]:::route
+        Route_Cart[/cart]:::route
+        Route_Checkout[/checkout]:::route
+        Route_Profile[/profile]:::route
+        
+        AppRouter --> AuthGuard
+        DeepLinks --> AppRouter
+        AppRouter --> Route_Splash
+        AppRouter --> Route_Login
+        AppRouter --> Route_Home
+        AppRouter --> Route_PLP
+        AppRouter --> Route_PDP
+        AppRouter --> Route_Cart
+        AppRouter --> Route_Checkout
+        AppRouter --> Route_Profile
+    end
+
+    AppWidget --> AppRouter
+
+    %% ------------------------------------------------------------------------
+    %% 3. CORE NETWORK & INFRASTRUCTURE
+    %% ------------------------------------------------------------------------
+    subgraph Core_Infra [Core Network & Local Storage]
+        direction TB
+        DioClient[Dio HTTP Client<br/>BaseOptions]:::data
+        AuthInterceptor[AuthInterceptor<br/>Injects JWT Token]:::data
+        RetryInterceptor[RetryInterceptor<br/>Handles 5xx/Network drops]:::data
+        LogInterceptor[PrettyDioLogger]:::data
+        
+        GraphQLClient[GraphQLClient<br/>Apollo equivalent]:::data
+        
+        HiveDB[(Hive / Isar DB<br/>Fast Key-Value Storage)]:::data
+        Sqflite[(Sqflite<br/>Relational Local DB)]:::data
+        SecureStorage[(FlutterSecureStorage<br/>AES Encrypted Tokens)]:::data
+        
+        DioClient --> AuthInterceptor
+        DioClient --> RetryInterceptor
+        DioClient --> LogInterceptor
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 4. NATIVE INTEGRATIONS (Platform Channels)
+    %% ------------------------------------------------------------------------
+    subgraph Native_Integrations [Platform Channels & Native Plugins]
+        direction TB
+        FCM[Firebase Cloud Messaging<br/>Push Notifications]:::native
+        LocalAuth[Local Authentication<br/>FaceID / TouchID]:::native
+        CameraPlugin[Camera Plugin<br/>Barcode/QR Scanner]:::native
+        LocationPlugin[Geolocator<br/>GPS Tracking]:::native
+        SharePlus[Share Plus<br/>Native sharing sheet]:::native
+        UrlLauncher[URL Launcher<br/>Open external browser]:::native
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 5. FEATURE: AUTHENTICATION
+    %% ------------------------------------------------------------------------
+    subgraph Feature_Auth [Feature: Authentication]
+        direction TB
+        
+        %% Presentation
+        AuthPage[LoginScreen.dart]:::presentation
+        AuthFormWidget[LoginFormWidget.dart]:::widget
+        SocialLoginButtons[SocialLoginButtons.dart]:::widget
+        
+        AuthPage --> AuthFormWidget
+        AuthPage --> SocialLoginButtons
+        
+        %% State (BLoC)
+        AuthBloc{{AuthBloc<br/>Event -> State}}:::bloc
+        AuthEvent[AuthEvents<br/>LoginRequested, LogoutRequested]:::bloc
+        AuthState[AuthStates<br/>Unauthenticated, Authenticated]:::bloc
+        
+        AuthFormWidget -.->|Adds Event| AuthBloc
+        AuthBloc --> AuthState
+        AuthPage -.->|Listens/Builds| AuthState
+        
+        %% Domain
+        UC_LoginUser[LoginUserUseCase]:::domain
+        UC_RegisterUser[RegisterUserUseCase]:::domain
+        I_AuthRepo((IAuthRepository)):::domain
+        E_UserAuth{{User Entity}}:::domain
+        
+        AuthBloc --> UC_LoginUser
+        AuthBloc --> UC_RegisterUser
+        UC_LoginUser --> I_AuthRepo
+        UC_RegisterUser --> I_AuthRepo
+        UC_LoginUser --> E_UserAuth
+        
+        %% Data
+        AuthRepoImpl[AuthRepositoryImpl]:::data
+        AuthRemoteDataSource[AuthRemoteDataSource<br/>Dio POST /login]:::data
+        AuthLocalDataSource[AuthLocalDataSource<br/>SecureStorage]:::data
+        UserModel[UserModel DTO<br/>fromJson, toJson]:::data
+        
+        AuthRepoImpl -.->|Implements| I_AuthRepo
+        AuthRepoImpl --> AuthRemoteDataSource
+        AuthRepoImpl --> AuthLocalDataSource
+        AuthRemoteDataSource --> UserModel
+        UserModel -.->|Maps to| E_UserAuth
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 6. FEATURE: PRODUCT CATALOG & HOME
+    %% ------------------------------------------------------------------------
+    subgraph Feature_Catalog [Feature: Catalog & Home]
+        direction TB
+        
+        %% Presentation
+        HomeScreen[HomeScreen.dart]:::presentation
+        BannerCarousel[BannerCarousel.dart]:::widget
+        CategoryList[CategoryListView.dart]:::widget
+        ProductGrid[ProductGridView.dart]:::widget
+        ProductCard[ProductCardWidget.dart]:::widget
+        
+        HomeScreen --> BannerCarousel
+        HomeScreen --> CategoryList
+        HomeScreen --> ProductGrid
+        ProductGrid --> ProductCard
+        
+        %% State (BLoC)
+        HomeBloc{{HomeBloc}}:::bloc
+        ProductBloc{{ProductBloc}}:::bloc
+        
+        %% Domain
+        UC_GetCategories[GetCategoriesUseCase]:::domain
+        UC_GetTrendingProducts[GetTrendingProductsUseCase]:::domain
+        I_ProductRepo((IProductRepository)):::domain
+        E_Product{{Product Entity}}:::domain
+        
+        HomeBloc --> UC_GetCategories
+        ProductBloc --> UC_GetTrendingProducts
+        UC_GetTrendingProducts --> I_ProductRepo
+        UC_GetTrendingProducts --> E_Product
+        
+        %% Data
+        ProductRepoImpl[ProductRepositoryImpl]:::data
+        ProductRemoteDS[ProductRemoteDataSource<br/>GraphQL/REST]:::data
+        ProductLocalDS[ProductLocalDataSource<br/>Hive Cache]:::data
+        ProductModel[ProductModel DTO]:::data
+        
+        ProductRepoImpl -.->|Implements| I_ProductRepo
+        ProductRepoImpl --> ProductRemoteDS
+        ProductRepoImpl --> ProductLocalDS
+        ProductRemoteDS --> ProductModel
+        ProductModel -.->|Maps to| E_Product
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 7. FEATURE: PRODUCT DETAIL PAGE (PDP)
+    %% ------------------------------------------------------------------------
+    subgraph Feature_PDP [Feature: Product Detail (PDP)]
+        direction TB
+        
+        PDP_Screen[ProductDetailScreen.dart]:::presentation
+        PDP_ImageGallery[ImageGalleryWidget.dart]:::widget
+        PDP_Options[VariantSelectorWidget.dart]:::widget
+        PDP_Reviews[ReviewListWidget.dart]:::widget
+        PDP_AddToCart[AddToCartButton.dart]:::widget
+        
+        PDP_Screen --> PDP_ImageGallery
+        PDP_Screen --> PDP_Options
+        PDP_Screen --> PDP_Reviews
+        PDP_Screen --> PDP_AddToCart
+        
+        PDPBloc{{ProductDetailBloc}}:::bloc
+        
+        UC_GetProductDetails[GetProductDetailsUseCase]:::domain
+        
+        PDPBloc --> UC_GetProductDetails
+        UC_GetProductDetails --> I_ProductRepo
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 8. FEATURE: CART & CHECKOUT
+    %% ------------------------------------------------------------------------
+    subgraph Feature_Cart [Feature: Shopping Cart]
+        direction TB
+        
+        CartScreen[CartScreen.dart]:::presentation
+        CartItemList[CartItemListView.dart]:::widget
+        CartSummary[CartSummaryWidget.dart]:::widget
+        
+        CartScreen --> CartItemList
+        CartScreen --> CartSummary
+        
+        CartBloc{{CartBloc}}:::bloc
+        
+        UC_GetCart[GetCartUseCase]:::domain
+        UC_AddToCart[AddToCartUseCase]:::domain
+        UC_UpdateQuantity[UpdateCartItemQuantityUseCase]:::domain
+        I_CartRepo((ICartRepository)):::domain
+        E_Cart{{Cart Entity}}:::domain
+        
+        CartBloc --> UC_GetCart
+        CartBloc --> UC_AddToCart
+        CartBloc --> UC_UpdateQuantity
+        UC_GetCart --> I_CartRepo
+        UC_AddToCart --> I_CartRepo
+        
+        CartRepoImpl[CartRepositoryImpl]:::data
+        CartRemoteDS[CartRemoteDataSource]:::data
+        CartLocalDS[CartLocalDataSource<br/>Hive Offline Sync]:::data
+        
+        CartRepoImpl -.->|Implements| I_CartRepo
+        CartRepoImpl --> CartRemoteDS
+        CartRepoImpl --> CartLocalDS
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 9. FEATURE: PAYMENTS
+    %% ------------------------------------------------------------------------
+    subgraph Feature_Payment [Feature: Payments]
+        direction TB
+        
+        PaymentScreen[PaymentScreen.dart]:::presentation
+        CreditCardForm[CreditCardFormWidget.dart]:::widget
+        StripeButton[StripeApplePayButton.dart]:::widget
+        
+        PaymentScreen --> CreditCardForm
+        PaymentScreen --> StripeButton
+        
+        PaymentBloc{{PaymentBloc}}:::bloc
+        
+        UC_ProcessPayment[ProcessPaymentUseCase]:::domain
+        I_PaymentRepo((IPaymentRepository)):::domain
+        
+        PaymentBloc --> UC_ProcessPayment
+        UC_ProcessPayment --> I_PaymentRepo
+        
+        PaymentRepoImpl[PaymentRepositoryImpl]:::data
+        StripeSDKAdapter[StripeSDKAdapter<br/>flutter_stripe]:::native
+        
+        PaymentRepoImpl -.->|Implements| I_PaymentRepo
+        PaymentRepoImpl --> StripeSDKAdapter
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 10. CROSS-CUTTING CONCERNS & UTILS
+    %% ------------------------------------------------------------------------
+    subgraph Utils [Utils & Shared]
+        direction TB
+        AppConstants[AppConstants.dart]:::widget
+        AppColors[AppColors.dart]:::widget
+        AppTextStyles[AppTextStyles.dart]:::widget
+        FormValidators[FormValidators.dart]:::widget
+        DateFormatter[DateFormatter.dart]:::widget
+        CurrencyFormatter[CurrencyFormatter.dart]:::widget
+        LoggerService[LoggerService.dart]:::di
+    end
+
+    %% ------------------------------------------------------------------------
+    %% DEPENDENCIES ACROSS LAYERS
+    %% ------------------------------------------------------------------------
+    
+    %% Networking to Data Sources
+    DioClient --> AuthRemoteDataSource
+    DioClient --> ProductRemoteDS
+    DioClient --> CartRemoteDS
+    
+    %% Local Storage to Data Sources
+    SecureStorage --> AuthLocalDataSource
+    HiveDB --> ProductLocalDS
+    HiveDB --> CartLocalDS
+    
+    %% Native to Features
+    LocalAuth --> AuthBloc
+    FCM --> Main
+    CameraPlugin --> SearchBloc
+    StripeSDKAdapter --> PaymentRepoImpl
+
+    %% Routing to Features
+    Route_Login --> AuthPage
+    Route_Home --> HomeScreen
+    Route_PDP --> PDP_Screen
+    Route_Cart --> CartScreen
+    Route_Checkout --> PaymentScreen
+
+    %% End of Flutter Architecture Diagram

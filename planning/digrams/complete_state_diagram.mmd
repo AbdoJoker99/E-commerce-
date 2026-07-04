@@ -1,0 +1,161 @@
+stateDiagram-v2
+    %% EXHAUSTIVELY DETAILED STATE MACHINE FOR ORDER LIFECYCLE
+    %% Tracks every micro-state from Cart Creation through Payment, Fraud, Fulfillment, Delivery, and RMA.
+
+    [*] --> ShoppingSession_Started
+    
+    state "1. Cart & Shopping Phase" as ShoppingPhase {
+        ShoppingSession_Started --> Cart_Active : User adds first item
+        Cart_Active --> Item_Added : Add to Cart
+        Item_Added --> Cart_Active
+        Cart_Active --> Item_Removed : Remove from Cart
+        Item_Removed --> Cart_Active
+        Cart_Active --> Cart_Abandoned : Inactivity Timeout (e.g. 24h)
+        Cart_Abandoned --> Cart_Recovered : Marketing Email Clicked
+        Cart_Recovered --> Cart_Active
+        Cart_Active --> Checkout_Initiated : Proceed to Checkout
+    }
+    
+    Checkout_Initiated --> Auth_Phase
+    
+    state "2. Identity & Address Phase" as AuthPhase {
+        [*] --> Guest_Details_Pending
+        Guest_Details_Pending --> Guest_Verified
+        
+        [*] --> Login_Pending
+        Login_Pending --> 2FA_Pending
+        2FA_Pending --> User_Authenticated
+        
+        Guest_Verified --> Address_Pending
+        User_Authenticated --> Address_Pending
+        
+        Address_Pending --> Address_Validated : API Verify
+        Address_Validated --> Shipping_Selected
+    }
+    
+    AuthPhase --> Payment_Phase
+    
+    state "3. Payment & Fraud Phase" as PaymentPhase {
+        [*] --> Awaiting_Payment_Input
+        Awaiting_Payment_Input --> Authorizing_Payment : User Submits
+        
+        Authorizing_Payment --> 3DS_Challenge_Pending : Bank Requires Auth
+        3DS_Challenge_Pending --> Authorizing_Payment : User Completes 3DS
+        3DS_Challenge_Pending --> Payment_Failed : User Aborts 3DS
+        
+        Authorizing_Payment --> Fraud_Review_Pending
+        
+        Fraud_Review_Pending --> Fraud_Rejected : High Risk Score
+        Fraud_Review_Pending --> Manual_Review_Required : Medium Risk Score
+        Manual_Review_Required --> Fraud_Rejected : Admin Rejects
+        Manual_Review_Required --> Fraud_Cleared : Admin Approves
+        Fraud_Review_Pending --> Fraud_Cleared : Low Risk Score
+        
+        Fraud_Cleared --> Payment_Authorized
+        Payment_Authorized --> Capturing_Funds
+        
+        Capturing_Funds --> Payment_Failed : Insufficient Funds/Bank Decline
+        Payment_Failed --> Awaiting_Payment_Input : Retry Allowed
+        
+        Capturing_Funds --> Payment_Captured : Funds Secured
+        Payment_Captured --> [*]
+    }
+    
+    PaymentPhase --> Order_Generation
+    
+    state "4. Order Creation Phase" as OrderGenPhase {
+        [*] --> Generating_Invoice
+        Generating_Invoice --> Deducting_Inventory
+        
+        Deducting_Inventory --> Inventory_Reserved : Soft Allocation
+        Inventory_Reserved --> Inventory_Hard_Allocated : Sync to WMS
+        
+        Deducting_Inventory --> Backordered : Insufficient Stock
+        Backordered --> Inventory_Reserved : Restock Arrives
+        
+        Inventory_Hard_Allocated --> Order_Created
+        Order_Created --> [*]
+    }
+    
+    OrderGenPhase --> Fulfillment_Phase
+    
+    state "5. Fulfillment & Logistics Phase" as FulfillmentPhase {
+        [*] --> Routed_To_Warehouse
+        Routed_To_Warehouse --> PickList_Generated
+        
+        PickList_Generated --> Picking_In_Progress
+        Picking_In_Progress --> Picked
+        
+        Picked --> Packing_In_Progress
+        Packing_In_Progress --> Box_Selected
+        Box_Selected --> Packed
+        
+        Packed --> Weighing_And_Labeling
+        Weighing_And_Labeling --> Label_Printed
+        Label_Printed --> Ready_For_Pickup
+        
+        Ready_For_Pickup --> Handed_To_Carrier
+        Handed_To_Carrier --> [*]
+    }
+    
+    FulfillmentPhase --> Transit_Phase
+    
+    state "6. Transit & Delivery Phase" as TransitPhase {
+        [*] --> In_Transit
+        In_Transit --> Arrived_At_Hub
+        Arrived_At_Hub --> Dispatched_To_Local_Facility
+        Dispatched_To_Local_Facility --> Out_For_Delivery
+        
+        Out_For_Delivery --> Delivery_Attempt_Failed : No Answer/Invalid Gate Code
+        Delivery_Attempt_Failed --> Out_For_Delivery : Retry Next Day
+        Delivery_Attempt_Failed --> Returned_To_Sender : Max Retries Met
+        
+        Out_For_Delivery --> Delivered : Package Dropped / Signed
+        Delivered --> [*]
+    }
+    
+    TransitPhase --> Post_Purchase_Phase
+    
+    state "7. Post Purchase & RMA Phase" as PostPurchasePhase {
+        [*] --> Awaiting_Acceptance
+        Awaiting_Acceptance --> Completed : Time elapsed (e.g. 14 days)
+        
+        Awaiting_Acceptance --> Return_Requested : User Initiates RMA
+        Return_Requested --> RMA_Under_Review
+        
+        RMA_Under_Review --> RMA_Rejected : Outside policy / Invalid reason
+        RMA_Rejected --> Completed
+        
+        RMA_Under_Review --> RMA_Approved : Within policy
+        RMA_Approved --> Return_Label_Generated
+        Return_Label_Generated --> Return_In_Transit : User drops off package
+        Return_In_Transit --> Return_Received_At_Warehouse
+        
+        Return_Received_At_Warehouse --> Inspection_Pending
+        Inspection_Pending --> Inspection_Failed : Item damaged/used
+        Inspection_Failed --> Dispute_Opened
+        Dispute_Opened --> RMA_Rejected : Admin sides with store
+        Dispute_Opened --> Refund_Processing : Admin sides with user (Partial)
+        
+        Inspection_Pending --> Inspection_Passed : Item is pristine
+        Inspection_Passed --> Restocking
+        Restocking --> Refund_Processing
+        
+        Refund_Processing --> Refund_Initiated : Ping Payment Gateway
+        Refund_Initiated --> Refund_Cleared : Bank confirms money returned
+        Refund_Cleared --> Order_Closed
+        Order_Closed --> [*]
+    }
+    
+    PostPurchasePhase --> [*]
+    
+    %% Global Escape Routes
+    PaymentPhase --> Cancelled_By_User : User aborts checkout
+    OrderGenPhase --> Cancelled_By_Admin : Fraud detected post-payment
+    OrderGenPhase --> Cancelled_By_User : User requests cancel before shipping
+    
+    Cancelled_By_User --> Refund_Processing : If payment captured
+    Cancelled_By_Admin --> Refund_Processing : If payment captured
+    
+    Cancelled_By_User --> Order_Closed : If no payment
+    Cancelled_By_Admin --> Order_Closed : If no payment

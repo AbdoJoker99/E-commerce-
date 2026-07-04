@@ -1,0 +1,166 @@
+flowchart LR
+    %% Actors
+    classDef actor fill:#f9f9f9,stroke:#333,stroke-width:2px,shape:circle;
+    classDef usecase fill:#E3F2FD,stroke:#1565C0,stroke-width:1px,shape:pill;
+    classDef sys fill:#FAFAFA,stroke:#BDBDBD,stroke-width:2px,stroke-dasharray: 5 5;
+
+    Guest(((👤 Guest)))
+    Customer(((👤 Customer)))
+    Seller(((🏪 Seller)))
+    Warehouse(((🏭 Warehouse)))
+    Support(((🎧 Support)))
+    Admin(((⚙️ Admin)))
+
+    class Guest,Customer,Seller,Warehouse,Support,Admin actor;
+    
+    Customer -. "Extends" .-> Guest
+
+    %% --- 🔐 AUTH & IDENTITY ---
+    subgraph Auth [🔐 Auth & Identity]
+        direction TB
+        A1([Register via Email/Phone])
+        A2([Register via Social OAuth])
+        A3([Login via Password / SSO])
+        A4([Login via Biometrics / Magic Link])
+        A5([Request Password Reset])
+        A6([Submit KYC/Business Docs])
+        A7([Manage Roles & Permissions])
+        A8([Audit Login Sessions])
+    end
+    class Auth sys;
+
+    Guest --> A1
+    Guest --> A2
+    Guest --> A3
+    Guest --> A4
+    Guest --> A5
+    Seller --> A6
+    Admin --> A7
+    Admin --> A8
+
+    %% --- 👤 CUSTOMER FRONTEND ---
+    subgraph Front [👤 User Profile & Frontend]
+        direction TB
+        F1([View Homepage & Promos])
+        F2([Manage Address Book])
+        F3([Edit User Profile])
+        F4([Manage Saved Payment Methods])
+        F5([Manage Wishlist])
+        F6([Configure User Settings])
+    end
+    class Front sys;
+
+    Guest --> F1
+    Customer --> F2
+    Customer --> F3
+    Customer --> F4
+    Customer --> F5
+    Customer --> F6
+
+    %% --- 📦 CATALOG & PRODUCTS ---
+    subgraph Catalog [📦 Catalog & Search]
+        direction TB
+        C1([Search via Text/Voice])
+        C2([Filter by Facets & Price])
+        C3([View Product Gallery & 360/AR])
+        C4([Write Review & Upload Photos])
+        C5([Vote on Helpful Reviews])
+        C6([Flag/Report Reviews])
+        C7([Create/Edit Product Listings])
+        C8([Manage Global Categories])
+    end
+    class Catalog sys;
+
+    Guest --> C1
+    Guest --> C2
+    Guest --> C3
+    Customer --> C4
+    Customer --> C5
+    Customer --> C6
+    Seller --> C7
+    Admin --> C8
+
+    %% --- 💰 ORDERS & PAYMENTS ---
+    subgraph Orders [💰 Orders & Payments]
+        direction TB
+        O1([Add/Remove Cart Items])
+        O2([Update Cart Quantities])
+        O3([Apply Coupons & Gift Wrap])
+        O4([Guest Checkout Flow])
+        O5([Registered Checkout Flow])
+        O6([Pay via Credit Card/PayPal])
+        O7([View Order History & Status])
+        O8([Request Return / RMA])
+        O9([View Seller Sales Orders])
+    end
+    class Orders sys;
+
+    Guest --> O1
+    Guest --> O2
+    Guest --> O3
+    Guest --> O4
+    Customer --> O5
+    Customer --> O6
+    Customer --> O7
+    Customer --> O8
+    Seller --> O9
+
+    %% --- 🏭 FULFILLMENT & LOGISTICS ---
+    subgraph Fulfillment [🏭 Fulfillment & Inventory]
+        direction TB
+        L1([Check Stock Levels])
+        L2([Adjust Inventory / Cycle Count])
+        L3([Set Reorder Points])
+        L4([Pick & Pack Orders])
+        L5([Dispatch Shipments])
+        L6([Process Returned Items])
+    end
+    class Fulfillment sys;
+
+    Warehouse --> L1
+    Warehouse --> L2
+    Warehouse --> L3
+    Warehouse --> L4
+    Warehouse --> L5
+    Warehouse --> L6
+
+    %% --- 🎧 CUSTOMER SUPPORT ---
+    subgraph SupportSys [🎧 Customer Support]
+        direction TB
+        S1([Read FAQ / Help Articles])
+        S2([Submit Contact Form])
+        S3([Interact with Bot / Live Chat])
+        S4([Create Support Ticket])
+        S5([Resolve User Tickets])
+        S6([Process Order Refunds])
+        S7([Escalate Issues])
+    end
+    class SupportSys sys;
+
+    Guest --> S1
+    Guest --> S2
+    Guest --> S3
+    Customer --> S4
+    Support --> S3
+    Support --> S5
+    Support --> S6
+    Support --> S7
+
+    %% --- ⚙️ ADMIN & OPERATIONS ---
+    subgraph AdminSys [⚙️ Admin & Operations]
+        direction TB
+        AD1([View Platform Analytics])
+        AD2([Configure Taxes & Gateways])
+        AD3([Verify Seller Accounts])
+        AD4([Manage Global Content/Promos])
+        AD5([Audit Order Lifecycles])
+    end
+    class AdminSys sys;
+
+    Admin --> AD1
+    Admin --> AD2
+    Admin --> AD3
+    Admin --> AD4
+    Admin --> AD5
+
+    class A1,A2,A3,A4,A5,A6,A7,A8,F1,F2,F3,F4,F5,F6,C1,C2,C3,C4,C5,C6,C7,C8,O1,O2,O3,O4,O5,O6,O7,O8,O9,L1,L2,L3,L4,L5,L6,S1,S2,S3,S4,S5,S6,S7,AD1,AD2,AD3,AD4,AD5 usecase;

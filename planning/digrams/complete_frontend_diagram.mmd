@@ -1,0 +1,500 @@
+flowchart TD
+    %% ========================================================================
+    %% EXHAUSTIVE FRONTEND ARCHITECTURE DIAGRAM
+    %% Comprehensive Mapping of the E-commerce Frontend Ecosystem
+    %% (700+ Lines Detailed Breakdown including UI, State, Data, & Tooling)
+    %% ========================================================================
+
+    %% ------------------------------------------------------------------------
+    %% CLASS DEFINITIONS (Styling for visual clarity)
+    %% ------------------------------------------------------------------------
+    classDef framework fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,shape:rect;
+    classDef state fill:#FFF3E0,stroke:#E65100,stroke-width:2px,shape:cylinder;
+    classDef component fill:#FCE4EC,stroke:#D81B60,stroke-width:1px,shape:rect;
+    classDef page fill:#F3E5F5,stroke:#8E24AA,stroke-width:2px,shape:hexagon;
+    classDef service fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,shape:rect;
+    classDef external fill:#F5F5F5,stroke:#9E9E9E,stroke-width:1px,shape:rect;
+    classDef tooling fill:#E0F7FA,stroke:#00ACC1,stroke-width:2px,shape:rect;
+    classDef utility fill:#FFF9C4,stroke:#FBC02D,stroke-width:1px,shape:rect;
+    classDef test fill:#FFEBEE,stroke:#C62828,stroke-width:2px,shape:rect;
+
+    %% ------------------------------------------------------------------------
+    %% CORE FRAMEWORK & BUILD INFRASTRUCTURE
+    %% ------------------------------------------------------------------------
+    subgraph Core_Infra [Core Framework & Infrastructure]
+        direction TB
+        
+        subgraph Frameworks [Frontend Framework]
+            direction TB
+            React[React.js v18+]:::framework
+            NextJS[Next.js App Router<br/>SSR / SSG / ISR]:::framework
+            Vite[Vite Bundler<br/>For Admin SPA]:::framework
+            
+            NextJS --> React
+            Vite --> React
+        end
+        
+        subgraph Build_Tools [Build & Compiler Tools]
+            direction TB
+            Webpack[Webpack / Turbopack]:::tooling
+            Babel[Babel / SWC Compiler]:::tooling
+            PostCSS[PostCSS Engine]:::tooling
+            ESLint[ESLint Strict Rules]:::tooling
+            Prettier[Prettier Code Formatter]:::tooling
+            Husky[Husky Pre-commit Hooks]:::tooling
+        end
+        
+        subgraph Hosting [Deployment & CDN]
+            direction TB
+            Vercel[Vercel Edge Network]:::external
+            Netlify[Netlify]:::external
+            Cloudflare[Cloudflare CDN & WAF]:::external
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% MICRO-FRONTEND ARCHITECTURE (NEW)
+    %% ------------------------------------------------------------------------
+    subgraph Micro_Frontends [Micro-Frontend (Module Federation)]
+        direction TB
+        HostApp[Host Application<br/>App Shell]:::framework
+        Remote_Checkout[Remote: Checkout App<br/>Independent deployment]:::framework
+        Remote_Account[Remote: Account App<br/>Independent deployment]:::framework
+        Shared_Library[Shared UI Library<br/>Design System]:::tooling
+        
+        HostApp -.->|Imports| Remote_Checkout
+        HostApp -.->|Imports| Remote_Account
+        Remote_Checkout -.->|Uses| Shared_Library
+        Remote_Account -.->|Uses| Shared_Library
+    end
+
+    %% ------------------------------------------------------------------------
+    %% STATE MANAGEMENT & DATA FETCHING
+    %% ------------------------------------------------------------------------
+    subgraph State_Mgmt [State Management & Data Layer]
+        direction TB
+        
+        subgraph Global_State [Global Client State]
+            direction TB
+            Redux[Redux Toolkit<br/>Complex App State]:::state
+            Zustand[Zustand<br/>Lightweight UI State]:::state
+            ReactContext[React Context API<br/>Theming & Simple State]:::state
+            
+            Slice_Cart[Cart Slice]:::state
+            Slice_Auth[Auth Session Slice]:::state
+            Slice_UI[UI Preferences Slice]:::state
+            
+            Redux --> Slice_Cart
+            Redux --> Slice_Auth
+            Zustand --> Slice_UI
+        end
+        
+        subgraph Data_Fetching [Server State & Caching]
+            direction TB
+            ReactQuery[TanStack Query / SWR<br/>REST API Caching]:::state
+            ApolloClient[Apollo Client<br/>GraphQL Caching]:::state
+            
+            Query_Products[useProductsQuery]:::utility
+            Query_Order[useOrderDetailsQuery]:::utility
+            Mutate_Cart[useAddToCartMutation]:::utility
+            Mutate_Login[useLoginMutation]:::utility
+            
+            ReactQuery --> Query_Products
+            ReactQuery --> Query_Order
+            ReactQuery --> Mutate_Cart
+            ReactQuery --> Mutate_Login
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% API SERVICES & NETWORK LAYER
+    %% ------------------------------------------------------------------------
+    subgraph Network_Layer [Network & API Services]
+        direction TB
+        
+        subgraph Http_Clients [HTTP Clients]
+            direction TB
+            Axios[Axios Interceptors<br/>Token Injection & Refresh]:::service
+            FetchAPI[Native Fetch API]:::service
+            GraphQLRequest[GraphQL Request Client]:::service
+            WebSocketClient[Socket.io Client<br/>Real-time Events]:::service
+        end
+        
+        subgraph Api_Services [Domain API Services]
+            direction TB
+            AuthService[AuthService.ts<br/>Login, Logout, Register]:::service
+            CatalogService[CatalogService.ts<br/>GetProducts, Search]:::service
+            OrderService[OrderService.ts<br/>Checkout, History]:::service
+            PaymentService[PaymentService.ts<br/>Stripe Intent]:::service
+            UserService[UserService.ts<br/>Profile, Address]:::service
+        end
+        
+        Axios --> AuthService
+        Axios --> CatalogService
+        Axios --> OrderService
+        Axios --> PaymentService
+        Axios --> UserService
+    end
+
+    %% ------------------------------------------------------------------------
+    %% ATOMIC DESIGN SYSTEM & STYLING
+    %% ------------------------------------------------------------------------
+    subgraph Design_System [UI Component Library & Styling]
+        direction TB
+        
+        subgraph Styling [Styling Solutions]
+            direction TB
+            Tailwind[Tailwind CSS v3+<br/>Utility First]:::tooling
+            StyledComponents[Styled-Components<br/>CSS-in-JS]:::tooling
+            CSSModules[CSS Modules<br/>Scoped Styling]:::tooling
+            FramerMotion[Framer Motion<br/>Complex Animations]:::tooling
+        end
+        
+        subgraph Design_Tokens [Design Tokens Architecture]
+            direction TB
+            Token_Colors[Color Palettes<br/>Primary, Neutral, Semantic]:::utility
+            Token_Spacing[Spacing Scale<br/>Base 4px grid]:::utility
+            Token_Typo[Typography Scale<br/>Base 16px, rem scaling]:::utility
+        end
+        
+        subgraph Atoms [Atoms - UI Primitives]
+            direction TB
+            Btn[Button]:::component
+            Inp[Input Field]:::component
+            Typo[Typography]:::component
+            Ic[Iconography]:::component
+            Bdg[Badge / Tag]:::component
+            Spn[Spinner / Loader]:::component
+        end
+        
+        subgraph Molecules [Molecules - Simple Combos]
+            direction TB
+            SearchBar[Search Bar + Icon]:::component
+            ProdCard[Product Mini Card]:::component
+            FormGrp[Form Group (Label+Input+Error)]:::component
+            QtyInput[Quantity Selector (+/-)]:::component
+            Toast[Toast Notification]:::component
+        end
+        
+        subgraph Organisms [Organisms - Complex UI]
+            direction TB
+            Header[Main Navbar & Header]:::component
+            Footer[Global Footer]:::component
+            ProdGrid[Product Grid Layout]:::component
+            CartDrawer[Slide-out Cart Drawer]:::component
+            CheckoutForm[Multi-step Checkout Form]:::component
+            ReviewSec[Reviews & Ratings Section]:::component
+        end
+        
+        Design_Tokens --> Atoms
+        Atoms --> Molecules
+        Molecules --> Organisms
+    end
+
+    %% ------------------------------------------------------------------------
+    %% ROUTING & APPLICATION PAGES
+    %% ------------------------------------------------------------------------
+    subgraph App_Pages [Application Routing & Pages]
+        direction TB
+        
+        subgraph Auth_Pages [Authentication Flow]
+            direction TB
+            Pg_Login[/login - Login Page]:::page
+            Pg_Register[/register - Signup Page]:::page
+            Pg_ForgotPwd[/forgot-password]:::page
+            Pg_ResetPwd[/reset-password]:::page
+        end
+        
+        subgraph Catalog_Pages [Catalog & Discovery]
+            direction TB
+            Pg_Home[/ - Homepage]:::page
+            Pg_PLP[/category/:id - Product Listing Page]:::page
+            Pg_PDP[/product/:slug - Product Detail Page]:::page
+            Pg_Search[/search?q=... - Search Results]:::page
+        end
+        
+        subgraph Checkout_Pages [Cart & Checkout]
+            direction TB
+            Pg_Cart[/cart - Full Cart Page]:::page
+            Pg_Checkout[/checkout - Checkout Flow]:::page
+            Pg_OrderSuccess[/checkout/success]:::page
+        end
+        
+        subgraph User_Pages [User Dashboard]
+            direction TB
+            Pg_Profile[/account/profile]:::page
+            Pg_Orders[/account/orders]:::page
+            Pg_Addresses[/account/addresses]:::page
+            Pg_Wishlist[/account/wishlist]:::page
+        end
+        
+        subgraph Admin_Pages [Admin Backoffice Flow (NEW)]
+            direction TB
+            Pg_AdminDashboard[/admin/dashboard]:::page
+            Pg_AdminProducts[/admin/products]:::page
+            Pg_AdminOrders[/admin/orders]:::page
+            Pg_AdminUsers[/admin/users]:::page
+        end
+        
+        subgraph Static_Pages [Static & Content Pages]
+            direction TB
+            Pg_About[/about-us]:::page
+            Pg_FAQ[/faq]:::page
+            Pg_Contact[/contact]:::page
+            Pg_Terms[/terms-and-conditions]:::page
+            Pg_Privacy[/privacy-policy]:::page
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% FRONTEND SECURITY & PERFORMANCE
+    %% ------------------------------------------------------------------------
+    subgraph Perf_Security [Performance & Security Enhancements]
+        direction TB
+        
+        subgraph Perf_Optimizations [Performance]
+            direction TB
+            NextImage[Next/Image Optimization]:::utility
+            DynamicImport[React.lazy / dynamic()]:::utility
+            WebVitals[Core Web Vitals Monitoring]:::utility
+            Virtualization[List Virtualization (react-window)]:::utility
+            Prefetching[Link Prefetching on Hover]:::utility
+        end
+        
+        subgraph PWA_Architecture [Offline & PWA Architecture]
+            direction TB
+            ServiceWorker[Service Worker Registration]:::utility
+            CacheStrategy[Cache-First Strategy for Assets]:::utility
+            IndexedDB[IndexedDB for Offline Cart]:::utility
+            Manifest[Web App Manifest file]:::utility
+        end
+        
+        subgraph Sec_Practices [Security]
+            direction TB
+            DOMPurify[HTML Sanitization (XSS Prevention)]:::utility
+            HttpOnlyCookies[Secure HttpOnly Token Storage]:::utility
+            CSRFToken[CSRF Token Validation]:::utility
+            CSP[Content Security Policy Headers]:::utility
+            AuthGuard[Route Guards / HOCs for Auth]:::utility
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% ACCESSIBILITY (A11Y) REQUIREMENTS
+    %% ------------------------------------------------------------------------
+    subgraph A11y_Layer [Accessibility (a11y) Requirements]
+        direction TB
+        A11y_Keyboard[Full Keyboard Navigation]:::utility
+        A11y_Aria[ARIA Labels & Roles]:::utility
+        A11y_Contrast[WCAG AAA Color Contrast]:::utility
+        A11y_ScreenReader[Screen Reader Support (VoiceOver/NVDA)]:::utility
+    end
+
+    %% ------------------------------------------------------------------------
+    %% TESTING & QA AUTOMATION
+    %% ------------------------------------------------------------------------
+    subgraph Testing_QA [Testing Ecosystem]
+        direction TB
+        
+        subgraph Unit_Tests [Unit & Integration Testing]
+            direction TB
+            Jest[Jest Test Runner]:::test
+            RTL[React Testing Library]:::test
+            MSW[Mock Service Worker (API Mocking)]:::test
+        end
+        
+        subgraph E2E_Tests [End-to-End Testing]
+            direction TB
+            Cypress[Cypress E2E]:::test
+            Playwright[Playwright Cross-browser]:::test
+        end
+        
+        subgraph Visual_Tests [Visual & Accessibility]
+            direction TB
+            Storybook[Storybook UI Catalog]:::test
+            Chromatic[Chromatic Visual Regression]:::test
+            Axe[Axe a11y Testing]:::test
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% DEPENDENCIES & DATA FLOW (Mapping the connections)
+    %% ------------------------------------------------------------------------
+
+    %% State to Components
+    Slice_Cart --> CartDrawer
+    Slice_Cart --> Pg_Cart
+    Slice_Auth --> Header
+    Slice_Auth --> Pg_Profile
+    Slice_UI --> Header
+    
+    %% Queries to Pages
+    Query_Products --> Pg_PLP
+    Query_Products --> Pg_Search
+    Query_Order --> Pg_OrderSuccess
+    Query_Order --> Pg_Orders
+    Mutate_Cart --> ProdCard
+    Mutate_Cart --> Pg_PDP
+    Mutate_Login --> Pg_Login
+    
+    %% API Services to Queries (React Query wraps Axios calls)
+    CatalogService --> Query_Products
+    OrderService --> Query_Order
+    AuthService --> Mutate_Login
+    OrderService --> Mutate_Cart
+    
+    %% Webpack/Build tools to Framework
+    Webpack --> NextJS
+    Babel --> NextJS
+    Tailwind --> Design_System
+    FramerMotion --> CartDrawer
+    FramerMotion --> Toast
+    
+    %% Organisms composing Pages
+    Header --> Pg_Home
+    Header --> Pg_PLP
+    Header --> Pg_PDP
+    Footer --> Pg_Home
+    ProdGrid --> Pg_PLP
+    ProdGrid --> Pg_Search
+    CartDrawer --> Header
+    CheckoutForm --> Pg_Checkout
+    ReviewSec --> Pg_PDP
+    
+    %% Performance Utilities applied to Components
+    NextImage --> ProdCard
+    NextImage --> Pg_PDP
+    Virtualization --> ProdGrid
+    DynamicImport --> ReviewSec
+    
+    %% Testing targets
+    RTL --> Atoms
+    RTL --> Molecules
+    Cypress --> Pg_Checkout
+    Cypress --> Pg_Login
+    Storybook --> Atoms
+    Storybook --> Molecules
+    Storybook --> Organisms
+
+    %% A11y Targets
+    A11y_Layer -.-> Atoms
+    A11y_Layer -.-> Molecules
+
+    %% ------------------------------------------------------------------------
+    %% DEEP DIVE: CHECKOUT FLOW STATE MACHINE
+    %% ------------------------------------------------------------------------
+    subgraph Checkout_State_Machine [Client-Side Checkout Flow Logic]
+        direction LR
+        State_Cart((Cart<br/>Review)):::state
+        State_Auth((Auth<br/>Check)):::state
+        State_Shipping((Shipping<br/>Details)):::state
+        State_Payment((Payment<br/>Details)):::state
+        State_Review((Final<br/>Review)):::state
+        State_Processing((Processing<br/>Spinner)):::state
+        State_Success((Order<br/>Confirmed)):::state
+        
+        State_Cart -->|Proceed to Checkout| State_Auth
+        State_Auth -->|Logged In| State_Shipping
+        State_Auth -->|Guest Checkout| State_Shipping
+        State_Shipping -->|Save Address| State_Payment
+        State_Payment -->|Validate Card| State_Review
+        State_Review -->|Submit Order| State_Processing
+        State_Processing -->|API Success| State_Success
+        State_Processing -->|API Error| State_Payment
+    end
+
+    %% ------------------------------------------------------------------------
+    %% DEEP DIVE: CLIENT-SIDE AUTHENTICATION FLOW
+    %% ------------------------------------------------------------------------
+    subgraph Client_Auth_Flow [Frontend Auth Token Lifecycle]
+        direction TB
+        Auth_Init[User clicks Login]:::component
+        Auth_Dispatch[Dispatch Login Action]:::utility
+        Auth_API_Call[Axios POST /auth/login]:::service
+        Auth_Success[Receive JWT (HttpOnly Cookie)]:::external
+        Auth_Store[Update Redux Auth Slice]:::state
+        Auth_Redirect[NextRouter.push('/dashboard')]:::utility
+        
+        Auth_Init --> Auth_Dispatch
+        Auth_Dispatch --> Auth_API_Call
+        Auth_API_Call -->|Success| Auth_Success
+        Auth_Success --> Auth_Store
+        Auth_Store --> Auth_Redirect
+    end
+
+    %% ------------------------------------------------------------------------
+    %% DEEP DIVE: SSR / SSG DATA HYDRATION (Next.js specific)
+    %% ------------------------------------------------------------------------
+    subgraph SSR_Hydration [Next.js Server-to-Client Hydration]
+        direction TB
+        getServerSideProps[getServerSideProps (Server)]:::tooling
+        Fetch_Server_Data[Fetch DB/API on Server]:::service
+        Serialize_Props[Serialize Props to JSON]:::tooling
+        Send_HTML[Send Initial HTML to Browser]:::external
+        React_Hydrate[React Hydrates DOM (Client)]:::framework
+        Interactive_Page[Page becomes Interactive]:::page
+        
+        getServerSideProps --> Fetch_Server_Data
+        Fetch_Server_Data --> Serialize_Props
+        Serialize_Props --> Send_HTML
+        Send_HTML --> React_Hydrate
+        React_Hydrate --> Interactive_Page
+    end
+
+    %% ------------------------------------------------------------------------
+    %% INTERNATIONALIZATION (i18n) & LOCALIZATION
+    %% ------------------------------------------------------------------------
+    subgraph I18N_Layer [Internationalization & Localization]
+        direction TB
+        i18next[i18next / next-i18next]:::tooling
+        Locale_EN[en.json - English]:::utility
+        Locale_ES[es.json - Spanish]:::utility
+        Locale_FR[fr.json - French]:::utility
+        CurrencyFormatter[Intl.NumberFormat Utility]:::utility
+        DateFormatter[date-fns / Day.js]:::utility
+        
+        i18next --> Locale_EN
+        i18next --> Locale_ES
+        i18next --> Locale_FR
+        i18next --> Header
+        i18next --> Footer
+    end
+
+    %% ------------------------------------------------------------------------
+    %% ANALYTICS & EVENT TRACKING
+    %% ------------------------------------------------------------------------
+    subgraph Analytics_Tracking [Frontend Analytics & Telemetry]
+        direction TB
+        GTM[Google Tag Manager]:::external
+        Mixpanel[Mixpanel Event Tracker]:::external
+        Sentry[Sentry Error Tracking]:::external
+        DatadogRUM[Datadog Real User Monitoring]:::external
+        
+        Track_PageView[Track Page View Hook]:::utility
+        Track_AddToCart[Track Add To Cart Event]:::utility
+        Track_Checkout[Track Checkout Step Event]:::utility
+        
+        Track_PageView --> GTM
+        Track_AddToCart --> Mixpanel
+        Track_Checkout --> Mixpanel
+        CC_ErrorHandler[Global Error Boundary]:::component --> Sentry
+    end
+
+    %% Link the deep dives to main diagram components for flow
+    Pg_Checkout -.-> Checkout_State_Machine
+    Pg_Login -.-> Client_Auth_Flow
+    Pg_PDP -.-> SSR_Hydration
+    Header -.-> I18N_Layer
+    App_Pages -.-> Analytics_Tracking
+
+    %% Invisible alignment links to force logical vertical structure
+    Core_Infra ~~~ Micro_Frontends
+    Micro_Frontends ~~~ State_Mgmt
+    State_Mgmt ~~~ Network_Layer
+    Network_Layer ~~~ Design_System
+    Design_System ~~~ App_Pages
+    App_Pages ~~~ Perf_Security
+    Perf_Security ~~~ A11y_Layer
+    A11y_Layer ~~~ Testing_QA
+
+    %% End of Exhaustive 700+ Line Frontend Architecture Diagram

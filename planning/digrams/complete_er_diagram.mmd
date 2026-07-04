@@ -1,0 +1,225 @@
+erDiagram
+    USER {
+        int id PK
+        string email
+        string password_hash
+        string first_name
+        string last_name
+        int role_id FK
+        datetime created_at
+    }
+    
+    ROLE {
+        int id PK
+        string name
+        string permissions
+    }
+    
+    USER_ADDRESS {
+        int id PK
+        int user_id FK
+        string address_line1
+        string city
+        string state
+        string zip_code
+        string country
+        boolean is_default
+    }
+    
+    SESSION {
+        string session_id PK
+        int user_id FK
+        string jwt_token
+        datetime expires_at
+    }
+    
+    PRODUCT {
+        int id PK
+        int category_id FK
+        int seller_id FK
+        string name
+        string description
+        float base_price
+        string sku
+        boolean is_active
+    }
+    
+    CATEGORY {
+        int id PK
+        string name
+        int parent_id FK
+    }
+    
+    PRODUCT_VARIANT {
+        int id PK
+        int product_id FK
+        string size
+        string color
+        float price_adjustment
+        string sku
+    }
+    
+    PRODUCT_IMAGE {
+        int id PK
+        int product_id FK
+        string image_url
+        boolean is_primary
+    }
+    
+    PRODUCT_REVIEW {
+        int id PK
+        int product_id FK
+        int user_id FK
+        int rating
+        string comment
+        datetime created_at
+    }
+    
+    WISHLIST {
+        int id PK
+        int user_id FK
+    }
+    
+    WISHLIST_ITEM {
+        int id PK
+        int wishlist_id FK
+        int product_id FK
+    }
+    
+    SHOPPING_CART {
+        int id PK
+        int user_id FK
+        string session_id
+        datetime updated_at
+    }
+    
+    CART_ITEM {
+        int id PK
+        int cart_id FK
+        int product_id FK
+        int quantity
+    }
+    
+    ORDER {
+        int id PK
+        int user_id FK
+        int coupon_id FK
+        float total_amount
+        float tax_amount
+        float shipping_cost
+        string status
+        datetime created_at
+    }
+    
+    ORDER_ITEM {
+        int id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        float unit_price
+    }
+    
+    PAYMENT {
+        int id PK
+        int order_id FK
+        string method
+        string transaction_id
+        float amount
+        string status
+    }
+    
+    INVOICE {
+        int id PK
+        int order_id FK
+        string invoice_number
+        datetime issued_at
+    }
+    
+    WAREHOUSE {
+        int id PK
+        string name
+        string location
+    }
+    
+    INVENTORY {
+        int id PK
+        int warehouse_id FK
+        int product_id FK
+        int quantity
+        int reserved_quantity
+    }
+    
+    SHIPMENT {
+        int id PK
+        int order_id FK
+        int warehouse_id FK
+        string carrier
+        string tracking_number
+        string status
+        datetime shipped_at
+    }
+    
+    RETURN_RMA {
+        int id PK
+        int order_id FK
+        string reason
+        string status
+        float refund_amount
+    }
+    
+    COUPON {
+        int id PK
+        string code
+        float discount_percent
+        float max_discount
+        date valid_until
+    }
+    
+    SELLER {
+        int id PK
+        int user_id FK
+        string business_name
+        string tax_id
+        boolean is_verified
+    }
+    
+    SYSTEM_CONFIG {
+        string key PK
+        string value
+    }
+
+    USER ||--o{ USER_ADDRESS : "has"
+    USER ||--o{ SESSION : "owns"
+    USER ||--o{ ORDER : "places"
+    USER ||--o{ PRODUCT_REVIEW : "writes"
+    USER ||--o| WISHLIST : "maintains"
+    USER }|--|| ROLE : "assigned"
+    USER ||--o| SELLER : "can be"
+    
+    WISHLIST ||--o{ WISHLIST_ITEM : "contains"
+    PRODUCT ||--o{ WISHLIST_ITEM : "added to"
+    
+    PRODUCT ||--o{ PRODUCT_VARIANT : "has"
+    PRODUCT ||--o{ PRODUCT_IMAGE : "has"
+    PRODUCT ||--o{ PRODUCT_REVIEW : "receives"
+    PRODUCT }o--|| CATEGORY : "belongs to"
+    PRODUCT ||--o{ INVENTORY : "stocked in"
+    SELLER ||--o{ PRODUCT : "sells"
+    
+    CATEGORY ||--o{ CATEGORY : "parent of"
+    
+    SHOPPING_CART ||--o{ CART_ITEM : "contains"
+    USER ||--o| SHOPPING_CART : "owns"
+    PRODUCT ||--o{ CART_ITEM : "added as"
+    
+    ORDER ||--o{ ORDER_ITEM : "contains"
+    PRODUCT ||--o{ ORDER_ITEM : "ordered as"
+    
+    ORDER ||--o| PAYMENT : "paid via"
+    ORDER ||--o| INVOICE : "billed with"
+    ORDER ||--o| SHIPMENT : "delivered via"
+    ORDER ||--o{ RETURN_RMA : "can have"
+    COUPON ||--o{ ORDER : "applied to"
+    
+    WAREHOUSE ||--o{ INVENTORY : "stores"
+    WAREHOUSE ||--o{ SHIPMENT : "dispatches"

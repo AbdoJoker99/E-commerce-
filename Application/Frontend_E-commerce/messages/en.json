@@ -1,0 +1,22 @@
+{
+  "Index": {
+    "title": "Discover the Best of Alexandria",
+    "description": "Alxocart brings premium products, exclusive local deals, and rapid delivery straight to your door. Experience shopping reinvented.",
+    "startShopping": "Start Shopping",
+    "viewCategories": "View Categories",
+    "trending": "Trending in Alxocart",
+    "trendingSubtitle": "Hand-picked premium selections curated just for you.",
+    "category": "Category",
+    "premiumItem": "Premium Item"
+  },
+  "Navigation": {
+    "home": "Home",
+    "shop": "Shop",
+    "categories": "Categories",
+    "about": "About Us"
+  },
+  "Footer": {
+    "description": "Delivering premium quality products directly to your doorstep in Alexandria, Egypt.",
+    "rights": "All rights reserved."
+  }
+}

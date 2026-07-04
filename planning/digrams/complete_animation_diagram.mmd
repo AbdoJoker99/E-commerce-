@@ -1,0 +1,86 @@
+flowchart TD
+    %% ========================================================================
+    %% ADVANCED E-COMMERCE MOTION DESIGN & ANIMATION SYSTEM
+    %% Visualizes complex UI/UX animations, transitions, and micro-interactions
+    %% that elevate the user experience beyond basic e-commerce templates.
+    %% ========================================================================
+    
+    classDef root fill:#1A237E,stroke:#3F51B5,stroke-width:3px,color:#fff,shape:circle;
+    classDef category fill:#2E1A47,stroke:#9C27B0,stroke-width:2px,color:#fff,shape:rect;
+    classDef interaction fill:#F3E5F5,stroke:#AB47BC,stroke-width:2px,shape:rect;
+    classDef tech fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,shape:cylinder;
+    classDef visual fill:#FFF8E1,stroke:#FFC107,stroke-width:2px,shape:hexagon;
+
+    Root((✨ Advanced E-commerce<br/>Motion Design System)):::root
+
+    %% ------------------------------------------------------------------------
+    %% 1. MICRO-INTERACTIONS (Tactile Feedback)
+    %% ------------------------------------------------------------------------
+    subgraph Micro [👆 Micro-interactions & Tactile Feedback]
+        direction TB
+        M_AddToCart[Liquid Add-to-Cart Button<br/>Morphs: Text ➡️ Spinner ➡️ Checkmark]:::interaction
+        M_Wishlist[Heart Burst Animation<br/>Particle explosion effect on like]:::interaction
+        M_Hover[Magnetic Hover Effects<br/>Product cards tilt 3D towards cursor]:::interaction
+        M_Haptic[Haptic Feedback Sync<br/>Vibration syncs with visual bounce]:::tech
+        
+        M_Hover -.-> M_AddToCart
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 2. SEAMLESS PAGE TRANSITIONS (Spatial Awareness)
+    %% ------------------------------------------------------------------------
+    subgraph Transitions [🔄 Shared Element & Page Transitions]
+        direction TB
+        T_FLIP[(FLIP Animation Engine<br/>First, Last, Invert, Play)]:::tech
+        T_Hero[Hero Image Morph<br/>Grid thumbnail seamlessly expands into PDP Header]:::interaction
+        T_Cart[Cart Drawer Slide-in<br/>Items cascade in with staggered spring physics]:::interaction
+        T_Checkout[Accordion Checkout<br/>Fluid height auto-animation between steps]:::interaction
+        
+        T_FLIP --- T_Hero
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 3. SCROLL-DRIVEN & EXPLORATION (Storytelling)
+    %% ------------------------------------------------------------------------
+    subgraph Scroll [📜 Scroll-Linked & Storytelling]
+        direction TB
+        S_Parallax[Multi-Layer Parallax<br/>Foreground products move faster than background]:::visual
+        S_Reveal[On-Scroll Reveal<br/>Staggered fade-up & subtle scale for product grids]:::interaction
+        S_Sticky[Scrubbable Video / 3D Model<br/>Model rotates based strictly on scroll depth]:::visual
+        S_Header[Dynamic Glassmorphism Header<br/>Shrinks and blurs background on scroll down]:::interaction
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 4. COMPLEX STATES & DELIGHT (Loading & Success)
+    %% ------------------------------------------------------------------------
+    subgraph States [🎉 Complex State Morphing & Delight]
+        direction TB
+        L_Skeleton[Shimmering Skeleton UI<br/>Animated gradients morph smoothly into final layout]:::interaction
+        L_Lottie[(Lottie / Rive Integrations<br/>Complex vector animations for Empty States)]:::tech
+        L_Success[Order Confirmed Delight<br/>Confetti physics engine + Delivery truck driving in]:::visual
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 5. GESTURE & PHYSICS (Mobile Native Feel)
+    %% ------------------------------------------------------------------------
+    subgraph Gestures [🖐️ Gestures & Spring Physics]
+        direction TB
+        G_Swipe[Swipe to Delete/Save<br/>Rubber-band resistance on overscroll]:::interaction
+        G_BottomSheet[Spring Bottom Sheets<br/>Velocity-based snapping (Filters/Sort menus)]:::interaction
+        G_Pinch[Pinch-to-Zoom Gallery<br/>Seamless zoom transitioning to full-screen view]:::interaction
+    end
+
+    %% ------------------------------------------------------------------------
+    %% CONNECTIONS & FLOW
+    %% ------------------------------------------------------------------------
+    Root ====> Micro
+    Root ====> Transitions
+    Root ====> Scroll
+    Root ====> States
+    Root ====> Gestures
+
+    %% Cross-pollination of concepts
+    M_AddToCart -.->|Triggers| T_Cart
+    S_Reveal -.->|Replaces| L_Skeleton
+    G_Swipe -.->|Triggers| M_Haptic
+    L_Lottie -.->|Powers| L_Success

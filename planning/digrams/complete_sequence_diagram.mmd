@@ -1,0 +1,1372 @@
+sequenceDiagram
+    autonumber
+    participant D0 as 👤 CUSTOMER FRONTEND
+    participant D1 as 🔐 AUTH & IDENTITY
+    participant D2 as 📦 CATALOG & PRODUCTS
+    participant D3 as 💰 ORDERS & PAYMENTS
+    participant D4 as 🏭 FULFILLMENT & LOGISTICS
+    participant D5 as ⚙️ ADMIN & OPERATIONS
+
+    %% Domain: 👤 CUSTOMER FRONTEND
+    rect rgb(240, 248, 255)
+    note right of D0: Homepage
+    rect rgb(240, 248, 255)
+    note right of D0: Organic Search
+    rect rgb(240, 248, 255)
+    note right of D0: Google Ads
+    alt Convert?
+        D0->>D0: Evaluate Convert?
+        D0->>D0: Purchase
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Paid Ads
+    rect rgb(240, 248, 255)
+    note right of D0: Facebook Ads
+    alt Bounce?
+        D0->>D0: Evaluate Bounce?
+        D0->>D0: Browse More
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Social Media
+    rect rgb(240, 248, 255)
+    note right of D0: Influencer
+    alt Return?
+        D0->>D0: Evaluate Return?
+        D0->>D0: Exit Site
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Direct Traffic
+    D0->>D0: SEO Ranking
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Email Campaign
+    D0->>D0: Email Blast
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Referral Link
+    D0->>D0: Affiliate
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Product Discovery
+    rect rgb(240, 248, 255)
+    note right of D0: New Arrivals
+    rect rgb(240, 248, 255)
+    note right of D0: New Arrivals
+    alt In Stock?
+        D0->>D0: Evaluate In Stock?
+        D0->>D0: Buy Now
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Best Sellers
+    rect rgb(240, 248, 255)
+    note right of D0: Best Sellers
+    alt On Sale?
+        D0->>D0: Evaluate On Sale?
+        D0->>D0: Add Cart
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Sale Items
+    rect rgb(240, 248, 255)
+    note right of D0: Sale Items
+    alt In Cart?
+        D0->>D0: Evaluate In Cart?
+        D0->>D0: Leave
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Recommended
+    D0->>D0: Recommended
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Recently Viewed
+    D0->>D0: Recently Viewed
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Trending Now
+    D0->>D0: Trending
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Shopping Cart
+    rect rgb(240, 248, 255)
+    note right of D0: Add Item
+    rect rgb(240, 248, 255)
+    note right of D0: Size Select
+    alt Valid Coupon?
+        D0->>D0: Evaluate Valid Coupon?
+        D0->>D0: Checkout
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Remove Item
+    rect rgb(240, 248, 255)
+    note right of D0: Color Select
+    alt Min Order?
+        D0->>D0: Evaluate Min Order?
+        D0->>D0: Continue Shop
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Update Qty
+    rect rgb(240, 248, 255)
+    note right of D0: Qty Input
+    alt In Stock?
+        D0->>D0: Evaluate In Stock?
+        D0->>D0: Save List
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Apply Coupon
+    D0->>D0: Add Button
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Calculate Total
+    D0->>D0: Wishlist Heart
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Save for Later
+    D0->>D0: Share Button
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: User Account
+    rect rgb(240, 248, 255)
+    note right of D0: View Profile
+    rect rgb(240, 248, 255)
+    note right of D0: View Profile
+    alt Logged In?
+        D0->>D0: Evaluate Logged In?
+        D0->>D0: Go Dashboard
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Order History
+    rect rgb(240, 248, 255)
+    note right of D0: Edit Profile
+    alt Verified?
+        D0->>D0: Evaluate Verified?
+        D0->>D0: Verify Email
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Wishlist
+    rect rgb(240, 248, 255)
+    note right of D0: Change Pwd
+    alt Active?
+        D0->>D0: Evaluate Active?
+        D0->>D0: Contact Support
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Address Book
+    D0->>D0: Order History
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Payment Methods
+    D0->>D0: Track Order
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Settings
+    D0->>D0: Reorder
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Customer Support
+    rect rgb(240, 248, 255)
+    note right of D0: Live Chat
+    rect rgb(240, 248, 255)
+    note right of D0: Chat Widget
+    alt Resolved?
+        D0->>D0: Evaluate Resolved?
+        D0->>D0: Close Ticket
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: FAQ Page
+    rect rgb(240, 248, 255)
+    note right of D0: Bot Response
+    alt Escalate?
+        D0->>D0: Evaluate Escalate?
+        D0->>D0: Escalate
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Contact Form
+    rect rgb(240, 248, 255)
+    note right of D0: Agent Handoff
+    alt Satisfied?
+        D0->>D0: Evaluate Satisfied?
+        D0->>D0: Follow Up
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Ticket System
+    D0->>D0: Ticket Create
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Call Center
+    D0->>D0: Email Reply
+    end
+    rect rgb(240, 248, 255)
+    note right of D0: Help Articles
+    D0->>D0: Callback
+    end
+    end
+
+    %% Domain: 🔐 AUTH & IDENTITY
+    rect rgb(240, 248, 255)
+    note right of D1: Registration
+    rect rgb(240, 248, 255)
+    note right of D1: Email Signup
+    rect rgb(240, 248, 255)
+    note right of D1: Form Fill
+    alt Valid Email?
+        D1->>D1: Evaluate Valid Email?
+        D1->>D1: Welcome Email
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Phone OTP
+    rect rgb(240, 248, 255)
+    note right of D1: Email Verify
+    alt Unique?
+        D1->>D1: Evaluate Unique?
+        D1->>D1: Onboarding
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Social OAuth
+    rect rgb(240, 248, 255)
+    note right of D1: Phone Verify
+    alt Approved?
+        D1->>D1: Evaluate Approved?
+        D1->>D1: Dashboard
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Google Login
+    D1->>D1: KYC Docs
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Facebook Login
+    D1->>D1: Business Verify
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Apple Login
+    D1->>D1: Approval
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Login / SSO
+    rect rgb(240, 248, 255)
+    note right of D1: Password Login
+    rect rgb(240, 248, 255)
+    note right of D1: Username/Pwd
+    alt Correct?
+        D1->>D1: Evaluate Correct?
+        D1->>D1: Redirect Home
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Biometric Auth
+    rect rgb(240, 248, 255)
+    note right of D1: Fingerprint
+    alt Expired?
+        D1->>D1: Evaluate Expired?
+        D1->>D1: Retry
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Face ID
+    rect rgb(240, 248, 255)
+    note right of D1: Face ID
+    alt Locked?
+        D1->>D1: Evaluate Locked?
+        D1->>D1: Reset Pwd
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Magic Link
+    D1->>D1: Magic Link
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: QR Code Scan
+    D1->>D1: QR Code
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: SSO SAML
+    D1->>D1: SSO SAML
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Role Management
+    rect rgb(240, 248, 255)
+    note right of D1: Super Admin
+    rect rgb(240, 248, 255)
+    note right of D1: Create Role
+    alt Authorized?
+        D1->>D1: Evaluate Authorized?
+        D1->>D1: Access Grant
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Store Manager
+    rect rgb(240, 248, 255)
+    note right of D1: Assign Perm
+    alt Restricted?
+        D1->>D1: Evaluate Restricted?
+        D1->>D1: Access Deny
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Customer Support
+    rect rgb(240, 248, 255)
+    note right of D1: Role Edit
+    alt Active?
+        D1->>D1: Evaluate Active?
+        D1->>D1: Audit Log
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Warehouse Staff
+    D1->>D1: Role Delete
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Seller Account
+    D1->>D1: User Assign
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Customer
+    D1->>D1: Audit
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Session / Token
+    rect rgb(240, 248, 255)
+    note right of D1: JWT Token
+    rect rgb(240, 248, 255)
+    note right of D1: Create Token
+    alt Valid?
+        D1->>D1: Evaluate Valid?
+        D1->>D1: Continue
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Session Cookie
+    rect rgb(240, 248, 255)
+    note right of D1: Validate Token
+    alt Expired?
+        D1->>D1: Evaluate Expired?
+        D1->>D1: Re-login
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Token Refresh
+    rect rgb(240, 248, 255)
+    note right of D1: Refresh Token
+    alt Revoked?
+        D1->>D1: Evaluate Revoked?
+        D1->>D1: Session End
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Session Expire
+    D1->>D1: Revoke Token
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Logout
+    D1->>D1: Check Expiry
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Force Logout
+    D1->>D1: Extend
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Password Recovery
+    rect rgb(240, 248, 255)
+    note right of D1: Reset Request
+    rect rgb(240, 248, 255)
+    note right of D1: Request Reset
+    alt Valid Token?
+        D1->>D1: Evaluate Valid Token?
+        D1->>D1: Success
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Send Email
+    rect rgb(240, 248, 255)
+    note right of D1: Send Link
+    alt Match?
+        D1->>D1: Evaluate Match?
+        D1->>D1: Try Again
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Verify Token
+    rect rgb(240, 248, 255)
+    note right of D1: Click Link
+    alt Strong?
+        D1->>D1: Evaluate Strong?
+        D1->>D1: Contact Support
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: New Password
+    D1->>D1: Enter New
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Confirm Change
+    D1->>D1: Confirm New
+    end
+    rect rgb(240, 248, 255)
+    note right of D1: Notify User
+    D1->>D1: Login Again
+    end
+    end
+
+    %% Domain: 📦 CATALOG & PRODUCTS
+    rect rgb(240, 248, 255)
+    note right of D2: Search & Filter
+    rect rgb(240, 248, 255)
+    note right of D2: Full-text Search
+    rect rgb(240, 248, 255)
+    note right of D2: Elastic Search
+    alt Results?
+        D2->>D2: Evaluate Results?
+        D2->>D2: Show Results
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Faceted Search
+    rect rgb(240, 248, 255)
+    note right of D2: Solr
+    alt No Match?
+        D2->>D2: Evaluate No Match?
+        D2->>D2: No Results
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Auto-suggest
+    rect rgb(240, 248, 255)
+    note right of D2: Algolia
+    alt Suggestions?
+        D2->>D2: Evaluate Suggestions?
+        D2->>D2: Did You Mean
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Search History
+    D2->>D2: Typeahead
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Trending
+    D2->>D2: Spell Check
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Voice Search
+    D2->>D2: Synonyms
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Categories
+    rect rgb(240, 248, 255)
+    note right of D2: Category Tree
+    rect rgb(240, 248, 255)
+    note right of D2: Breadcrumbs
+    alt Selected?
+        D2->>D2: Evaluate Selected?
+        D2->>D2: Apply Filter
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Sub-categories
+    rect rgb(240, 248, 255)
+    note right of D2: Mega Menu
+    alt Filtered?
+        D2->>D2: Evaluate Filtered?
+        D2->>D2: Clear All
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Brand Directory
+    rect rgb(240, 248, 255)
+    note right of D2: Tag Cloud
+    alt Sorted?
+        D2->>D2: Evaluate Sorted?
+        D2->>D2: Bookmark
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Price Range
+    D2->>D2: Brand Dir
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Rating Filter
+    D2->>D2: Price Slider
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Attributes
+    D2->>D2: Rating Stars
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Product Details
+    rect rgb(240, 248, 255)
+    note right of D2: Image Gallery
+    rect rgb(240, 248, 255)
+    note right of D2: Image Zoom
+    alt Add Cart?
+        D2->>D2: Evaluate Add Cart?
+        D2->>D2: Go to Cart
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Description
+    rect rgb(240, 248, 255)
+    note right of D2: 360 View
+    alt Wishlist?
+        D2->>D2: Evaluate Wishlist?
+        D2->>D2: View Later
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Specifications
+    rect rgb(240, 248, 255)
+    note right of D2: Video Play
+    alt Compare?
+        D2->>D2: Evaluate Compare?
+        D2->>D2: Share
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Reviews
+    D2->>D2: AR Try-on
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Q&A
+    D2->>D2: Size Guide
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Video Content
+    D2->>D2: Color Swatch
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Reviews & Ratings
+    rect rgb(240, 248, 255)
+    note right of D2: Read Reviews
+    rect rgb(240, 248, 255)
+    note right of D2: Star Rating
+    alt Approved?
+        D2->>D2: Evaluate Approved?
+        D2->>D2: Go Live
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Write Review
+    rect rgb(240, 248, 255)
+    note right of D2: Text Review
+    alt Flagged?
+        D2->>D2: Evaluate Flagged?
+        D2->>D2: Flag Review
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Rate Product
+    rect rgb(240, 248, 255)
+    note right of D2: Photo Upload
+    alt Helpful?
+        D2->>D2: Evaluate Helpful?
+        D2->>D2: Notify User
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Upload Photo
+    D2->>D2: Video Review
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Helpful Vote
+    D2->>D2: Helpful Vote
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Report Review
+    D2->>D2: Flag Review
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Inventory Mgmt
+    rect rgb(240, 248, 255)
+    note right of D2: Stock Check
+    rect rgb(240, 248, 255)
+    note right of D2: Real-time Qty
+    alt Sufficient?
+        D2->>D2: Evaluate Sufficient?
+        D2->>D2: Reserve Stock
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Low Stock Alert
+    rect rgb(240, 248, 255)
+    note right of D2: Safety Stock
+    alt Backorder?
+        D2->>D2: Evaluate Backorder?
+        D2->>D2: Notify Backorder
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Restock Notify
+    rect rgb(240, 248, 255)
+    note right of D2: Reorder Point
+    alt Reserved?
+        D2->>D2: Evaluate Reserved?
+        D2->>D2: Cancel Item
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Inventory Sync
+    D2->>D2: Auto-reorder
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Warehouse Qty
+    D2->>D2: Cycle Count
+    end
+    rect rgb(240, 248, 255)
+    note right of D2: Reserve Stock
+    D2->>D2: Adjust Qty
+    end
+    end
+
+    %% Domain: 💰 ORDERS & PAYMENTS
+    rect rgb(240, 248, 255)
+    note right of D3: Shopping Cart
+    rect rgb(240, 248, 255)
+    note right of D3: Cart Icon
+    rect rgb(240, 248, 255)
+    note right of D3: Cart Badge
+    alt Valid Coupon?
+        D3->>D3: Evaluate Valid Coupon?
+        D3->>D3: Apply Disc
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Mini Cart
+    rect rgb(240, 248, 255)
+    note right of D3: Mini Cart
+    alt Min Order?
+        D3->>D3: Evaluate Min Order?
+        D3->>D3: Show Error
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Full Cart
+    rect rgb(240, 248, 255)
+    note right of D3: Full Cart
+    alt In Stock?
+        D3->>D3: Evaluate In Stock?
+        D3->>D3: Remove Item
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Coupon Input
+    D3->>D3: Coupon Input
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Gift Wrap
+    D3->>D3: Gift Wrap
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Note Field
+    D3->>D3: Note Field
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Checkout Flow
+    rect rgb(240, 248, 255)
+    note right of D3: One-page
+    rect rgb(240, 248, 255)
+    note right of D3: Email Input
+    alt Valid Addr?
+        D3->>D3: Evaluate Valid Addr?
+        D3->>D3: Proceed Pay
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Multi-step
+    rect rgb(240, 248, 255)
+    note right of D3: Addr Line 1
+    alt Shippable?
+        D3->>D3: Evaluate Shippable?
+        D3->>D3: Fix Error
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Guest Email
+    rect rgb(240, 248, 255)
+    note right of D3: Addr Line 2
+    alt Billable?
+        D3->>D3: Evaluate Billable?
+        D3->>D3: Save Draft
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Shipping Addr
+    D3->>D3: City/State
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Billing Same
+    D3->>D3: ZIP/Postal
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Save Address
+    D3->>D3: Country
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Payment Gateway
+    rect rgb(240, 248, 255)
+    note right of D3: Credit Card
+    rect rgb(240, 248, 255)
+    note right of D3: Card Number
+    alt Approved?
+        D3->>D3: Evaluate Approved?
+        D3->>D3: Confirm Order
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: PayPal
+    rect rgb(240, 248, 255)
+    note right of D3: Expiry Date
+    alt Declined?
+        D3->>D3: Evaluate Declined?
+        D3->>D3: Try Again
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Apple Pay
+    rect rgb(240, 248, 255)
+    note right of D3: CVV Code
+    alt Pending?
+        D3->>D3: Evaluate Pending?
+        D3->>D3: Contact Support
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Google Pay
+    D3->>D3: 3D Secure
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Bank Transfer
+    D3->>D3: PayPal Redirect
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: COD
+    D3->>D3: Apple Pay
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Order Processing
+    rect rgb(240, 248, 255)
+    note right of D3: Create Order
+    rect rgb(240, 248, 255)
+    note right of D3: Validate Cart
+    alt Fraud?
+        D3->>D3: Evaluate Fraud?
+        D3->>D3: Ship Order
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Allocate Stock
+    rect rgb(240, 248, 255)
+    note right of D3: Check Stock
+    alt Paid?
+        D3->>D3: Evaluate Paid?
+        D3->>D3: Hold Review
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Generate Invoice
+    rect rgb(240, 248, 255)
+    note right of D3: Reserve Items
+    alt Fulfilled?
+        D3->>D3: Evaluate Fulfilled?
+        D3->>D3: Cancel Order
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Send Confirmation
+    D3->>D3: Create Record
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Update Status
+    D3->>D3: Send Confirm
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Archive
+    D3->>D3: Update Status
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Invoicing & Tax
+    rect rgb(240, 248, 255)
+    note right of D3: Tax Calculation
+    rect rgb(240, 248, 255)
+    note right of D3: Calc Subtotal
+    alt Correct?
+        D3->>D3: Evaluate Correct?
+        D3->>D3: Send Invoice
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: VAT/GST
+    rect rgb(240, 248, 255)
+    note right of D3: Apply Tax
+    alt Tax Exempt?
+        D3->>D3: Evaluate Tax Exempt?
+        D3->>D3: Adjust Tax
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Invoice Gen
+    rect rgb(240, 248, 255)
+    note right of D3: Add Shipping
+    alt Discount?
+        D3->>D3: Evaluate Discount?
+        D3->>D3: Refund Diff
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Email Receipt
+    D3->>D3: Apply Discount
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Download PDF
+    D3->>D3: Final Total
+    end
+    rect rgb(240, 248, 255)
+    note right of D3: Accounting Sync
+    D3->>D3: Round Off
+    end
+    end
+
+    %% Domain: 🏭 FULFILLMENT & LOGISTICS
+    rect rgb(240, 248, 255)
+    note right of D4: Warehouse Mgmt
+    rect rgb(240, 248, 255)
+    note right of D4: ASN Receive
+    rect rgb(240, 248, 255)
+    note right of D4: ASN Match
+    alt Pass QC?
+        D4->>D4: Evaluate Pass QC?
+        D4->>D4: Put Away
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Blind Receive
+    rect rgb(240, 248, 255)
+    note right of D4: Blind Count
+    alt Damaged?
+        D4->>D4: Evaluate Damaged?
+        D4->>D4: Quarantine
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: QC Inspect
+    rect rgb(240, 248, 255)
+    note right of D4: Visual Inspect
+    alt Backorder?
+        D4->>D4: Evaluate Backorder?
+        D4->>D4: Return Vendor
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Damaged Check
+    alt Damaged?
+        D4->>D4: Evaluate Damaged?
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Put-away
+    D4->>D4: Accept/Reject
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: System Update
+    D4->>D4: Put-away
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Pick & Pack
+    rect rgb(240, 248, 255)
+    note right of D4: Wave Pick
+    rect rgb(240, 248, 255)
+    note right of D4: Order Batch
+    alt Complete?
+        D4->>D4: Evaluate Complete?
+        D4->>D4: Ship Ready
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Batch Pick
+    rect rgb(240, 248, 255)
+    note right of D4: Pick List Gen
+    alt Short?
+        D4->>D4: Evaluate Short?
+        D4->>D4: Re-pick
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Zone Pick
+    rect rgb(240, 248, 255)
+    note right of D4: Zone Route
+    alt Damage?
+        D4->>D4: Evaluate Damage?
+        D4->>D4: Report Issue
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Pack Station
+    D4->>D4: Item Scan
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Dunnage
+    D4->>D4: Verify Qty
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Label Print
+    D4->>D4: To Packing
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Shipping Carriers
+    rect rgb(240, 248, 255)
+    note right of D4: Rate Shop
+    rect rgb(240, 248, 255)
+    note right of D4: Get Rates
+    alt Local?
+        D4->>D4: Evaluate Local?
+        D4->>D4: Delivered
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Carrier Select
+    rect rgb(240, 248, 255)
+    note right of D4: Compare Speed
+    alt Express?
+        D4->>D4: Evaluate Express?
+        D4->>D4: In Transit
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: USPS
+    rect rgb(240, 248, 255)
+    note right of D4: Compare Price
+    alt Intl?
+        D4->>D4: Evaluate Intl?
+        D4->>D4: Exception
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: FedEx
+    D4->>D4: Select Carrier
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: UPS
+    D4->>D4: Book Shipment
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: DHL
+    D4->>D4: Label Gen
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Tracking & Delivery
+    rect rgb(240, 248, 255)
+    note right of D4: Track Number
+    rect rgb(240, 248, 255)
+    note right of D4: Scan Package
+    alt Delivered?
+        D4->>D4: Evaluate Delivered?
+        D4->>D4: Success
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: In Transit
+    rect rgb(240, 248, 255)
+    note right of D4: Update WMS
+    alt Exception?
+        D4->>D4: Evaluate Exception?
+        D4->>D4: Reschedule
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Out Delivery
+    rect rgb(240, 248, 255)
+    note right of D4: Notify Customer
+    alt Lost?
+        D4->>D4: Evaluate Lost?
+        D4->>D4: Hold Facility
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Delivery Attempt
+    D4->>D4: Track Event
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: POD Scan
+    D4->>D4: Exception Alert
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Delivered
+    D4->>D4: Delivered
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Returns Processing
+    rect rgb(240, 248, 255)
+    note right of D4: RMA Request
+    rect rgb(240, 248, 255)
+    note right of D4: Request RMA
+    alt Acceptable?
+        D4->>D4: Evaluate Acceptable?
+        D4->>D4: Process Refund
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Return Label
+    rect rgb(240, 248, 255)
+    note right of D4: Approve/Deny
+    alt Warranty?
+        D4->>D4: Evaluate Warranty?
+        D4->>D4: Exchange
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Inspect Item
+    rect rgb(240, 248, 255)
+    note right of D4: Gen Label
+    alt Refund?
+        D4->>D4: Evaluate Refund?
+        D4->>D4: Reject Return
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Process Refund
+    D4->>D4: Customer Ship
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Restock Item
+    D4->>D4: Warehouse Rec
+    end
+    rect rgb(240, 248, 255)
+    note right of D4: Close Case
+    D4->>D4: Inspect Cond
+    end
+    end
+
+    %% Domain: ⚙️ ADMIN & OPERATIONS
+    rect rgb(240, 248, 255)
+    note right of D5: Dashboard & Analytics
+    rect rgb(240, 248, 255)
+    note right of D5: Sales Overview
+    rect rgb(240, 248, 255)
+    note right of D5: Daily Sales
+    alt Target Met?
+        D5->>D5: Evaluate Target Met?
+        D5->>D5: Export Report
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Revenue Chart
+    rect rgb(240, 248, 255)
+    note right of D5: Weekly Trend
+    alt Alert?
+        D5->>D5: Evaluate Alert?
+        D5->>D5: Set Alert
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Order Volume
+    rect rgb(240, 248, 255)
+    note right of D5: Monthly Report
+    alt Trend Up?
+        D5->>D5: Evaluate Trend Up?
+        D5->>D5: Drill Down
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Conversion Rate
+    D5->>D5: YoY Compare
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Traffic Sources
+    D5->>D5: Forecast
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Top Products
+    D5->>D5: Alert Config
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Product Admin
+    rect rgb(240, 248, 255)
+    note right of D5: Add Product
+    rect rgb(240, 248, 255)
+    note right of D5: Name/Desc
+    alt Published?
+        D5->>D5: Evaluate Published?
+        D5->>D5: Go Live
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Edit Product
+    rect rgb(240, 248, 255)
+    note right of D5: SKU/Barcode
+    alt Approved?
+        D5->>D5: Evaluate Approved?
+        D5->>D5: Request Review
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Upload Images
+    rect rgb(240, 248, 255)
+    note right of D5: Price/Cost
+    alt Live?
+        D5->>D5: Evaluate Live?
+        D5->>D5: Schedule
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Set Pricing
+    D5->>D5: Category
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: SEO Meta
+    D5->>D5: Images
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Publish Live
+    D5->>D5: SEO Tags
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Order Admin
+    rect rgb(240, 248, 255)
+    note right of D5: View Orders
+    rect rgb(240, 248, 255)
+    note right of D5: Filter Status
+    alt Fulfilled?
+        D5->>D5: Evaluate Fulfilled?
+        D5->>D5: Archive
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Process Refunds
+    rect rgb(240, 248, 255)
+    note right of D5: Filter Date
+    alt Disputed?
+        D5->>D5: Evaluate Disputed?
+        D5->>D5: Escalate
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Update Status
+    rect rgb(240, 248, 255)
+    note right of D5: Filter Customer
+    alt Closed?
+        D5->>D5: Evaluate Closed?
+        D5->>D5: Follow Up
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Cancel Order
+    D5->>D5: Bulk Update
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Generate Reports
+    D5->>D5: Export CSV
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Export Data
+    D5->>D5: Print Label
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: User & Seller Mgmt
+    rect rgb(240, 248, 255)
+    note right of D5: Onboard Seller
+    rect rgb(240, 248, 255)
+    note right of D5: Add User
+    alt Approved?
+        D5->>D5: Evaluate Approved?
+        D5->>D5: Activate
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Verify Business
+    rect rgb(240, 248, 255)
+    note right of D5: Edit User
+    alt Suspended?
+        D5->>D5: Evaluate Suspended?
+        D5->>D5: Suspend
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Set Permissions
+    rect rgb(240, 248, 255)
+    note right of D5: Reset Pwd
+    alt Active?
+        D5->>D5: Evaluate Active?
+        D5->>D5: Delete
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Manage Roles
+    D5->>D5: Assign Role
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Audit Log
+    D5->>D5: Deactivate
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Deactivate
+    D5->>D5: Audit Trail
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: System Config
+    rect rgb(240, 248, 255)
+    note right of D5: General Settings
+    rect rgb(240, 248, 255)
+    note right of D5: Store Name
+    alt Working?
+        D5->>D5: Evaluate Working?
+        D5->>D5: Save Config
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Payment Config
+    rect rgb(240, 248, 255)
+    note right of D5: Currency
+    alt Tested?
+        D5->>D5: Evaluate Tested?
+        D5->>D5: Test Again
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Shipping Rules
+    rect rgb(240, 248, 255)
+    note right of D5: Timezone
+    alt Deployed?
+        D5->>D5: Evaluate Deployed?
+        D5->>D5: Rollback
+    end
+    end
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Tax Settings
+    D5->>D5: Language
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Email Templates
+    D5->>D5: Theme
+    end
+    rect rgb(240, 248, 255)
+    note right of D5: Integrations
+    D5->>D5: Domain
+    end
+    end

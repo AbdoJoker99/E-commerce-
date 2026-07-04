@@ -1,0 +1,113 @@
+classDiagram
+    %% COMPLETE CLASS DIAGRAM FOR E-COMMERCE PLATFORM
+    
+    class User {
+        +UUID id
+        +String email
+        +String passwordHash
+        +String phone
+        +Enum role
+        +Date createdAt
+        +login() String
+        +verify2FA(code: String) bool
+        +resetPassword()
+    }
+    
+    class Customer {
+        +Address[] shippingAddresses
+        +PaymentMethod[] savedCards
+        +Cart activeCart
+        +Order[] orderHistory
+        +addToCart(item: Product)
+        +checkout() Order
+    }
+    
+    class Seller {
+        +String businessName
+        +String taxId
+        +Product[] listings
+        +Decimal accountBalance
+        +uploadProduct(p: Product)
+        +requestPayout()
+    }
+    
+    User <|-- Customer
+    User <|-- Seller
+    
+    class Product {
+        +UUID productId
+        +String title
+        +String description
+        +Decimal price
+        +Int stockQuantity
+        +Category category
+        +updateStock(qty: Int)
+        +applyDiscount(pct: Decimal)
+    }
+    
+    class Cart {
+        +UUID cartId
+        +CartItem[] items
+        +Decimal subTotal
+        +Decimal tax
+        +Decimal grandTotal
+        +addItem(item: Product, qty: Int)
+        +applyCoupon(code: String)
+        +clear()
+    }
+    
+    class CartItem {
+        +Product product
+        +Int quantity
+        +Decimal priceAtAddition
+    }
+    
+    Cart "1" *-- "many" CartItem
+    CartItem "1" o-- "1" Product
+    
+    class Order {
+        +UUID orderId
+        +UUID customerId
+        +OrderItem[] items
+        +Address shippingAddress
+        +Enum status
+        +String trackingNumber
+        +processPayment() bool
+        +generateInvoice() PDF
+        +updateStatus(s: Enum)
+    }
+    
+    class OrderItem {
+        +UUID productId
+        +Int quantity
+        +Decimal pricePaid
+    }
+    
+    Order "1" *-- "many" OrderItem
+    Customer "1" --> "many" Order
+    
+    class Payment {
+        +UUID transactionId
+        +UUID orderId
+        +Decimal amount
+        +Enum method
+        +Enum status
+        +authorize() bool
+        +capture() bool
+        +refund() bool
+    }
+    
+    Order "1" --> "1..*" Payment
+    
+    class Shipment {
+        +UUID shipmentId
+        +UUID orderId
+        +String carrier
+        +String trackingCode
+        +Enum status
+        +Date dispatchDate
+        +Date estimatedDelivery
+        +generateLabel()
+    }
+    
+    Order "1" --> "1..*" Shipment

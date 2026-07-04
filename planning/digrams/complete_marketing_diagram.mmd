@@ -1,0 +1,140 @@
+flowchart TD
+    %% ========================================================================
+    %% E-COMMERCE MARKETING & GROWTH ARCHITECTURE DIAGRAM
+    %% Visualizes the Customer Journey, Acquisition Channels, MarTech Stack, 
+    %% and Retention Strategies.
+    %% ========================================================================
+
+    classDef channel fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,shape:rect;
+    classDef funnel fill:#FFF3E0,stroke:#E65100,stroke-width:2px,shape:hexagon;
+    classDef martech fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,shape:cylinder;
+    classDef user fill:#F3E5F5,stroke:#8E24AA,stroke-width:2px,shape:circle;
+    classDef strategy fill:#FFF9C4,stroke:#FBC02D,stroke-width:1px,shape:note;
+    classDef data fill:#E0E0E0,stroke:#424242,stroke-width:1px,shape:rect;
+
+    %% ------------------------------------------------------------------------
+    %% TARGET AUDIENCE & USERS
+    %% ------------------------------------------------------------------------
+    Audience((🎯 Target Audience))
+    Lead((👀 Interested Lead))
+    Shopper((🛒 Active Shopper))
+    Customer((💳 Paying Customer))
+    Advocate((📣 Brand Advocate))
+
+    %% ------------------------------------------------------------------------
+    %% ACQUISITION CHANNELS (Top of Funnel)
+    %% ------------------------------------------------------------------------
+    subgraph Channels [📢 Traffic Acquisition Channels]
+        direction TB
+        
+        subgraph Organic [Organic Inbound]
+            SEO[Search Engine Optimization]:::channel
+            Content[Content Marketing & Blog]:::channel
+            Social_Org[Organic Social Media]:::channel
+        end
+        
+        subgraph Paid [Paid Advertising]
+            SEM[SEM / Google Ads]:::channel
+            Social_Paid[Paid Social / Meta Ads]:::channel
+            Display[Display & Retargeting]:::channel
+        end
+        
+        subgraph Partners [Partnerships & Direct]
+            Affiliate[Affiliate Networks]:::channel
+            Influencer[Influencer Marketing]:::channel
+            Direct[Direct / Word of Mouth]:::channel
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% MARKETING FUNNEL (Customer Journey)
+    %% ------------------------------------------------------------------------
+    subgraph Funnel [⏬ The E-commerce Funnel]
+        direction TB
+        F_Awareness{1. Awareness}:::funnel
+        F_Consideration{2. Consideration}:::funnel
+        F_Conversion{3. Conversion}:::funnel
+        F_Retention{4. Retention}:::funnel
+        F_Advocacy{5. Advocacy}:::funnel
+        
+        F_Awareness --> F_Consideration --> F_Conversion --> F_Retention --> F_Advocacy
+    end
+
+    %% ------------------------------------------------------------------------
+    %% MARKETING TECHNOLOGY STACK (MarTech)
+    %% ------------------------------------------------------------------------
+    subgraph MarTech [⚙️ MarTech Stack & Data Infrastructure]
+        direction TB
+        
+        CDP[(Customer Data Platform<br/>Segment / mParticle)]:::martech
+        CRM[(CRM System<br/>HubSpot / Salesforce)]:::martech
+        Analytics[(Analytics Engine<br/>Google Analytics / Mixpanel)]:::martech
+        ESP[(Email & SMS Automation<br/>Klaviyo / Braze)]:::martech
+        Personalization[(Personalization Engine<br/>Dynamic Yield / Optimizely)]:::martech
+        
+        CDP --- CRM
+        CDP --- Analytics
+        CDP --- ESP
+        CDP --- Personalization
+    end
+
+    %% ------------------------------------------------------------------------
+    %% RETENTION & LOYALTY STRATEGIES
+    %% ------------------------------------------------------------------------
+    subgraph Loyalty [🤝 Retention & Loyalty Programs]
+        direction TB
+        Rewards[Points & Rewards System]:::strategy
+        VIP[VIP & Tiered Memberships]:::strategy
+        Sub[Subscription Boxes / Replenish]:::strategy
+        WinBack[Automated Win-Back Campaigns]:::strategy
+        Referral[Refer-a-Friend Program]:::strategy
+    end
+
+    %% ------------------------------------------------------------------------
+    %% FLOWS & INTERACTIONS
+    %% ------------------------------------------------------------------------
+
+    %% Acquisition to Funnel
+    Audience --> Channels
+    SEO --> F_Awareness
+    Content --> F_Awareness
+    Social_Org --> F_Awareness
+    SEM --> F_Awareness
+    Social_Paid --> F_Awareness
+    Display --> F_Awareness
+    Affiliate --> F_Awareness
+    Influencer --> F_Awareness
+    Direct --> F_Awareness
+
+    %% User State Transitions
+    F_Awareness -->|Browse Site| Lead
+    Lead -->|Add to Cart| Shopper
+    Shopper -->|Checkout| Customer
+    Customer -->|Repeat Purchase| F_Retention
+    F_Retention -->|Leave Review/Refer| Advocate
+    Advocate --> F_Advocacy
+
+    %% Funnel to MarTech interactions
+    Lead -.->|Capture Email/Cookie| CDP
+    Shopper -.->|Cart Abandonment Event| CDP
+    Customer -.->|Purchase History| CRM
+    
+    %% MarTech triggering Actions
+    ESP -.->|Send Abandoned Cart Email| Shopper
+    ESP -.->|Send Welcome Series| Lead
+    Personalization -.->|Show Recommended Products| Shopper
+    Personalization -.->|Dynamic Pricing| Lead
+    Analytics -.->|A/B Testing Insights| Channels
+    
+    %% Retargeting Loop
+    CDP -.->|Sync Audiences| Display
+    CDP -.->|Sync Audiences| Social_Paid
+    
+    %% Loyalty Loop
+    Customer --> Loyalty
+    Rewards --> F_Retention
+    VIP --> F_Retention
+    Sub --> F_Retention
+    WinBack -->|Re-engage| Customer
+    Referral -->|Generate New Leads| Lead
+    Referral --> Advocate

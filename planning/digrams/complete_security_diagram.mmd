@@ -1,0 +1,490 @@
+flowchart TD
+    %% ========================================================================
+    %% EXHAUSTIVE E-COMMERCE SECURITY ARCHITECTURE DIAGRAM
+    %% Comprehensive Mapping of IAM, Network, Data, AppSec, and SecOps Controls
+    %% 500+ Lines Detailed Breakdown
+    %% ========================================================================
+
+    %% ------------------------------------------------------------------------
+    %% CLASS DEFINITIONS (Styling for visual clarity)
+    %% ------------------------------------------------------------------------
+    classDef actor fill:#f9f9f9,stroke:#333,stroke-width:2px,shape:circle;
+    classDef external fill:#FFCCBC,stroke:#E64A19,stroke-width:1px,shape:rect;
+    classDef security fill:#E8EAF6,stroke:#3F51B5,stroke-width:2px,shape:rect;
+    classDef db fill:#E0E0E0,stroke:#424242,stroke-width:1px,shape:cylinder;
+    classDef vpc fill:#FFFFFF,stroke:#000000,stroke-width:3px,stroke-dasharray: 5 5;
+    classDef subnet fill:#F5F5F5,stroke:#9E9E9E,stroke-width:2px,stroke-dasharray: 3 3;
+    classDef service fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,shape:rect;
+    classDef endpoint fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,shape:hexagon;
+    classDef monitoring fill:#FFF3E0,stroke:#E65100,stroke-width:2px,shape:diamond;
+    classDef vault fill:#FFF9C4,stroke:#FBC02D,stroke-width:2px,shape:rect;
+    classDef pci fill:#FFEBEE,stroke:#C62828,stroke-width:3px,stroke-dasharray: 10 5;
+    classDef policy fill:#F3E5F5,stroke:#8E24AA,stroke-width:2px,shape:note;
+    classDef zta fill:#EFEBE9,stroke:#4E342E,stroke-width:2px,stroke-dasharray: 4 2;
+
+    %% ------------------------------------------------------------------------
+    %% ACTORS AND EXTERNAL ENTITIES
+    %% ------------------------------------------------------------------------
+    Actor_Guest((👤 Guest User))
+    Actor_Customer((👤 Authenticated Customer))
+    Actor_Seller((🏪 3rd Party Seller))
+    Actor_Admin((⚙️ Internal Admin))
+    Actor_DevOps((🛠️ DevOps / SecOps))
+    Actor_DataEng((📊 Data Engineer))
+    Actor_Attacker((🦹 Malicious Actor))
+
+    Ext_IdP[External Identity Provider<br/>Google/Apple/FB]:::external
+    Ext_B2B_IdP[B2B Identity Provider<br/>Okta/Ping/AzureAD]:::external
+    Ext_Payment[Payment Gateways<br/>Stripe / PayPal / Adyen]:::external
+    Ext_Fraud[Fraud Detection Engine<br/>Signifyd / Sift / Forter]:::external
+    Ext_Audit[External Auditor / Compliance]:::external
+    Ext_ThreatIntel[Threat Intelligence Feeds<br/>CrowdStrike / Mandiant]:::external
+    Ext_Logistics[3PL Logistics APIs<br/>FedEx / UPS / DHL]:::external
+    Ext_Marketing[Marketing Automation<br/>HubSpot / Braze]:::external
+
+    %% ------------------------------------------------------------------------
+    %% GLOBAL EDGE & PERIMETER SECURITY (Public Internet)
+    %% ------------------------------------------------------------------------
+    subgraph Edge_Perimeter [🌐 Global Edge & Perimeter Security]
+        direction TB
+        
+        DNS[Route 53 / Cloudflare DNS<br/>DNSSEC Enabled, Anycast]:::security
+        CDN[Edge CDN<br/>Edge Caching, TLS 1.3 Termination, Geo-Routing]:::security
+        
+        subgraph WAF_Config [WAF Configuration]
+            direction TB
+            WAF_SQLi[SQLi Protection]:::policy
+            WAF_XSS[XSS Protection]:::policy
+            WAF_CSRF[CSRF Tokens & Origin Check]:::policy
+            WAF_Geo[Geo-IP Blocking (Sanctioned Countries)]:::policy
+            WAF_Rate[Rate Limiting (IP/Session based)]:::policy
+            WAF_LFI[LFI/RFI Mitigation]:::policy
+        end
+        
+        WAF[Web Application Firewall<br/>Layer 7 Protection]:::security
+        WAF --- WAF_Config
+        
+        DDoS[DDoS Mitigation<br/>Layer 3 & 4 Volumetric Attack Protection]:::security
+        BotControl[Bot Management<br/>CAPTCHA, Behavioral Analysis, Fingerprinting]:::security
+        
+        API_Edge[API Gateway Edge Optimized<br/>WebSocket Security]:::endpoint
+    end
+
+    %% ------------------------------------------------------------------------
+    %% ZERO TRUST ARCHITECTURE (ZTA) BOUNDARY
+    %% ------------------------------------------------------------------------
+    subgraph ZTA_Boundary [Zero Trust Architecture Verification]
+        direction TB
+        Device_Posture[Device Posture Check<br/>MDM/Intune Compliance]:::zta
+        Identity_Context[Identity Context<br/>Risk Score, Location, Time]:::zta
+        Continuous_Auth[Continuous Authentication<br/>Behavioral Biometrics]:::zta
+    end
+
+    %% ------------------------------------------------------------------------
+    %% VIRTUAL PRIVATE CLOUD (VPC) BOUNDARY
+    %% ------------------------------------------------------------------------
+    subgraph VPC_Main [☁️ Main E-commerce VPC - 10.0.0.0/16]
+        direction TB
+
+        IGW[Internet Gateway]:::endpoint
+        NAT[NAT Gateway<br/>Outbound Traffic Only, Elastic IP]:::endpoint
+        VPN_GW[Virtual Private Gateway<br/>IPSec Tunnel, BGP Routing]:::endpoint
+        Transit_GW[Transit Gateway<br/>VPC Peering Management]:::endpoint
+        
+        NACL[Network ACLs<br/>Stateless Packet Filtering at Subnet Boundary]:::policy
+
+        %% ====================================================================
+        %% DMZ / PUBLIC SUBNETS
+        %% ====================================================================
+        subgraph Subnet_Public [DMZ / Public Subnets - 10.0.1.0/24]
+            direction TB
+            ALB[Application Load Balancer<br/>Strict HTTPS Listeners, ALPN]:::service
+            NLB[Network Load Balancer<br/>TCP/UDP Pass-through for legacy]:::service
+            Bastion[Bastion Host / Jump Box<br/>Session Recording, MFA]:::security
+            ReverseProxy[NGINX Reverse Proxy<br/>Request Sanitization, Header Stripping]:::service
+            IdP_Proxy[Identity Proxy / IAP<br/>OIDC / SAML Enforcement]:::security
+        end
+
+        %% ====================================================================
+        %% PRESENTATION & API GATEWAY SUBNET
+        %% ====================================================================
+        subgraph Subnet_API [API & Presentation Subnets - 10.0.2.0/24]
+            direction TB
+            Gateway[Internal API Gateway<br/>Routing & Throttling, GraphQL Armor]:::service
+            AuthZ_Filter[Authorization Filter<br/>JWT/OAuth Scope Validation, JWS/JWE]:::security
+            Input_Validator[Input Validator<br/>JSON Schema & Payload Checks]:::security
+            CSP_Headers[Security Headers Injector<br/>HSTS, CSP, X-Frame-Options, CORP]:::policy
+            Anti_Scraping[Anti-Scraping Engine<br/>Honeypots, Tarpits]:::security
+            
+            Gateway --- AuthZ_Filter
+            Gateway --- Input_Validator
+            Gateway --- CSP_Headers
+            Gateway --- Anti_Scraping
+        end
+
+        %% ====================================================================
+        %% IDENTITY & ACCESS MANAGEMENT (IAM) SUBNET
+        %% ====================================================================
+        subgraph Subnet_IAM [IAM & Auth Subnets - 10.0.3.0/24]
+            direction TB
+            Auth_Svc[Authentication Service<br/>Login, Signup, Account Recovery]:::service
+            OAuth_Svc[OAuth 2.0 / OIDC Provider<br/>Access & Refresh Tokens]:::security
+            MFA_Svc[MFA Service<br/>TOTP, SMS, FIDO2/WebAuthn]:::security
+            Session_Mgr[Session Manager<br/>Anomaly Detection, Concurrent Session Limit]:::security
+            RBAC_Engine[RBAC/ABAC Engine<br/>OPA (Open Policy Agent) Policies]:::security
+            KMS_IAM[IAM KMS<br/>Key Encryption Key (KEK) Management]:::vault
+            
+            Auth_Svc --- OAuth_Svc
+            Auth_Svc --- MFA_Svc
+            OAuth_Svc --- Session_Mgr
+            Auth_Svc --- RBAC_Engine
+            OAuth_Svc --- KMS_IAM
+        end
+
+        %% ====================================================================
+        %% CORE MICROSERVICES (APP LAYER) SUBNET
+        %% ====================================================================
+        subgraph Subnet_App [Core Microservices Subnets - 10.0.4.0/24]
+            direction TB
+            
+            subgraph K8s_Cluster [Kubernetes Cluster (EKS/AKS/GKE)]
+                direction TB
+                K8s_NetPol[Network Policies<br/>Calico/Cilium Pod-to-Pod Isolation]:::policy
+                K8s_RBAC[K8s RBAC<br/>Least Privilege Service Accounts]:::policy
+                K8s_Admission[Admission Controllers<br/>OPA Gatekeeper, Pod Security]:::security
+                Istio[Istio Service Mesh<br/>Strict mTLS, Spiffe ID]:::security
+                
+                Cat_Svc[Catalog Service<br/>Read-Heavy, Public Data]:::service
+                Ord_Svc[Order Service<br/>Transactional, Distributed Saga]:::service
+                Inv_Svc[Inventory Service<br/>Concurrency Control, Optimistic Locks]:::service
+                User_Svc[User Profile Service<br/>PII Handling, Right to be Forgotten]:::service
+                Cart_Svc[Shopping Cart Service<br/>Ephemeral State]:::service
+                Promo_Svc[Promotion/Coupon Service<br/>Fraud-prone endpoint]:::service
+                
+                Cat_Svc --- Istio
+                Ord_Svc --- Istio
+                Inv_Svc --- Istio
+                User_Svc --- Istio
+                Cart_Svc --- Istio
+                Promo_Svc --- Istio
+            end
+        end
+
+        %% ====================================================================
+        %% BACKOFFICE & FULFILLMENT SUBNET
+        %% ====================================================================
+        subgraph Subnet_Fulfillment [Fulfillment & Logistics Subnets - 10.0.8.0/24]
+            direction TB
+            WMS_Svc[Warehouse Management Service<br/>Inventory Sync]:::service
+            Shipping_Svc[Shipping API Integration<br/>Rate limits, API Keys]:::service
+            Return_Svc[RMA / Returns Service<br/>Fraud analysis for refunds]:::service
+        end
+
+        %% ====================================================================
+        %% PCI-DSS COMPLIANCE SUBNET (HIGH SECURITY ZONE)
+        %% ====================================================================
+        subgraph Subnet_PCI [PCI-DSS Cardholder Data Environment - 10.0.5.0/24]
+            direction TB
+            Pay_API[Payment API<br/>Strict Ingress/Egress Rules]:::service
+            Token_Svc[Tokenization Service<br/>PAN to Token Vault]:::security
+            FIM[File Integrity Monitoring<br/>OSSEC / Tripwire]:::monitoring
+            PCI_Audit[Dedicated PCI Audit Logs<br/>WORM Storage]:::monitoring
+            HSM[Hardware Security Module<br/>FIPS 140-2 Level 3]:::vault
+            
+            Pay_API --- Token_Svc
+            Pay_API --- FIM
+            Token_Svc --- HSM
+            Pay_API --- PCI_Audit
+        end
+        class Subnet_PCI pci;
+
+        %% ====================================================================
+        %% DATA PRIVACY & STORAGE SUBNET
+        %% ====================================================================
+        subgraph Subnet_Data [Data Persistence Subnets - 10.0.6.0/24]
+            direction TB
+            
+            KMS[Central Key Management Service<br/>Customer Managed Keys (CMK)]:::vault
+            Secrets_Mgr[HashiCorp Vault<br/>Dynamic DB Credentials, TTLs]:::vault
+            
+            DB_Auth[(Auth DB<br/>Argon2id / Bcrypt Hashes)]:::db
+            DB_User[(User DB / CRM<br/>Encrypted PII - AES-256 GCM)]:::db
+            DB_Order[(Order DB<br/>Immutable Ledger, Event Sourcing)]:::db
+            DB_Catalog[(Catalog DB<br/>PostgreSQL / MongoDB)]:::db
+            
+            Cache_Redis[(Redis Cluster<br/>TLS Enabled, Auth Required)]:::db
+            Search_Elastic[(Elasticsearch Cluster<br/>Field-level security)]:::db
+            
+            Macie[Data Privacy Scanner<br/>PII/PHI Discovery & Classification]:::monitoring
+            DLP[Data Loss Prevention<br/>Egress filtering for CC numbers]:::security
+            
+            DB_Auth --- KMS
+            DB_User --- KMS
+            DB_Order --- KMS
+            Cache_Redis --- Secrets_Mgr
+            Search_Elastic --- Secrets_Mgr
+        end
+
+        %% ====================================================================
+        %% SECURITY OPERATIONS (SECOPS) & MONITORING SUBNET
+        %% ====================================================================
+        subgraph Subnet_SecOps [SecOps & Management Subnets - 10.0.7.0/24]
+            direction TB
+            
+            SIEM[SIEM System<br/>Splunk / Datadog / Sentinel]:::monitoring
+            IDS_IPS[Network IDS / IPS<br/>Suricata / Zeek]:::security
+            Vuln_Scan[Vulnerability Scanner<br/>Tenable / Qualys]:::monitoring
+            GuardDuty[Cloud Threat Detection<br/>ML-based Anomaly]:::monitoring
+            CloudTrail[API Audit Logs<br/>Immutable S3 Bucket (Object Lock)]:::monitoring
+            CSPM[Cloud Security Posture Mgmt<br/>Wiz / Prisma Cloud]:::security
+            
+            SOC[Security Operations Center<br/>Alert Dashboard & SOAR]:::endpoint
+            Incident_Resp[Automated Incident Response<br/>AWS Lambda/Step Functions]:::service
+            
+            SIEM --- SOC
+            GuardDuty --- Incident_Resp
+            IDS_IPS --- SIEM
+            CSPM --- SIEM
+        end
+
+        %% ====================================================================
+        %% DEVSECOPS & CI/CD PIPELINE SECURITY
+        %% ====================================================================
+        subgraph DevSecOps [DevSecOps Secure Pipeline]
+            direction TB
+            GitRepo[Source Control<br/>Signed Commits, 2FA Required]:::endpoint
+            PreCommit[Pre-commit Hooks<br/>TruffleHog (Secret Detection)]:::monitoring
+            SAST[Static App Sec Testing<br/>SonarQube / Checkmarx]:::monitoring
+            SCA[Software Composition Analysis<br/>Snyk / Dependabot]:::monitoring
+            DAST[Dynamic App Sec Testing<br/>OWASP ZAP / Burp Suite]:::monitoring
+            ImageScan[Container Image Scanning<br/>Trivy / Clair (CVE Check)]:::monitoring
+            Registry[Secure Container Registry<br/>Immutable Tags, Content Trust]:::db
+            IaC_Scan[Infrastructure as Code Scan<br/>Checkov / tfsec]:::monitoring
+            
+            GitRepo --> PreCommit
+            PreCommit --> SAST
+            PreCommit --> SCA
+            SAST --> IaC_Scan
+            IaC_Scan --> ImageScan
+            ImageScan --> Registry
+            Registry --> DAST
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% TRAFFIC FLOWS & INTERACTIONS (THE "EDGES")
+    %% ------------------------------------------------------------------------
+
+    %% 1. Threat & Attack Vectors (Mitigated)
+    Actor_Attacker -.->|DDoS Attack (Layer 3/4/7)| DDoS
+    Actor_Attacker -.->|SQLi / XSS / LFI Attempt| WAF
+    Actor_Attacker -.->|Credential Stuffing / Brute Force| BotControl
+    Actor_Attacker -.->|API Scraping| Anti_Scraping
+
+    %% 2. Legitimate External Traffic
+    Actor_Guest -->|DNS Resolution| DNS
+    Actor_Customer -->|HTTPS Request (TLS 1.3)| CDN
+    Actor_Seller -->|HTTPS API Call| API_Edge
+    
+    %% 3. Edge to VPC Routing
+    CDN -->|Sanitized, Edge-Cached Traffic| IGW
+    API_Edge -->|WAF Filtered Traffic| IGW
+    DDoS -->|Clean Scrubbed Traffic| IGW
+    
+    %% 4. Zero Trust Verification
+    Actor_Admin --> Device_Posture
+    Actor_DevOps --> Identity_Context
+    Device_Posture --> VPN_GW
+    Identity_Context --> VPN_GW
+
+    %% 5. VPC Entry & DMZ Flow
+    IGW -->|Ingress Rules Evaluated| NACL
+    NACL -->|Forward to Load Balancer| ALB
+    ALB -->|Terminate TLS, Proxy Request| ReverseProxy
+    ReverseProxy -->|Forward to Gateway| Gateway
+
+    %% 6. Admin & DevOps Access Flow
+    Actor_Admin -->|Corporate VPN / SSO| VPN_GW
+    Actor_DevOps -->|SSH via VPN, Short-lived Certs| Bastion
+    Actor_DataEng -->|Query Data Warehouse via VPN| VPN_GW
+    VPN_GW --> Bastion
+    VPN_GW --> SOC
+    Bastion -->|Audit Session| K8s_Cluster
+
+    %% 7. API Gateway Authentication & Authorization Flows
+    Gateway -->|1. Intercept Request| AuthZ_Filter
+    AuthZ_Filter -->|2. Validate Token Signature/Expiry| Session_Mgr
+    AuthZ_Filter -->|3. Check Scope/Permissions| RBAC_Engine
+    Gateway -->|4a. Route Unauthenticated| Auth_Svc
+    Gateway -->|4b. Route Authenticated| K8s_Cluster
+    
+    %% 8. Identity Provider & MFA Integrations
+    Auth_Svc -->|Federated Login Request| IdP_Proxy
+    IdP_Proxy -->|OIDC Protocol Handshake| Ext_IdP
+    IdP_Proxy -->|SAML 2.0 Assertion| Ext_B2B_IdP
+    Auth_Svc -->|Verify Credentials Hash| DB_Auth
+    Auth_Svc -->|Trigger Step-Up Auth| MFA_Svc
+    MFA_Svc -->|Issue Code/Push Notification| Actor_Customer
+
+    %% 9. Microservices Communications (mTLS via Istio)
+    Gateway -->|mTLS Handshake| Istio
+    Istio -->|Route to Pod| Cat_Svc
+    Istio -->|Route to Pod| Ord_Svc
+    Istio -->|Route to Pod| User_Svc
+    Istio -->|Route to Pod| Cart_Svc
+    Istio -->|Route to Pod| Promo_Svc
+    
+    %% 10. Order & Payment Flow (Strict PCI-DSS Isolation)
+    Ord_Svc -->|Initialize Checkout Sequence| Pay_API
+    Pay_API -->|Assess Device/IP/Behavior Risk| Ext_Fraud
+    Ext_Fraud -->|Return Fraud Risk Score| Pay_API
+    Pay_API -->|Replace PAN with Secure Token| Token_Svc
+    Pay_API -->|Charge Tokenized Card| Ext_Payment
+    
+    %% 11. Logistics Integration
+    Ord_Svc -->|Trigger Fulfillment| WMS_Svc
+    WMS_Svc -->|Fetch Rates/Labels| Shipping_Svc
+    Shipping_Svc -->|Encrypted API Call| Ext_Logistics
+    
+    %% 12. Data Persistence, Encryption, and Decryption
+    Cat_Svc -->|Read/Write Catalog Data| DB_Catalog
+    Cat_Svc -->|Full-text Queries| Search_Elastic
+    User_Svc -->|Fetch dynamic short-lived creds| Secrets_Mgr
+    User_Svc -->|Read/Write PII (Masked in logs)| DB_User
+    Ord_Svc -->|Append Order Event| DB_Order
+    
+    DB_Auth -.->|Encrypt/Decrypt Data at Rest| KMS
+    DB_User -.->|Encrypt/Decrypt PII| KMS
+    DB_Order -.->|Encrypt/Decrypt Ledger| KMS
+    Token_Svc -.->|Encrypt PAN| HSM
+
+    %% 13. Security Monitoring, Telemetry & SIEM Logging
+    ALB -.->|Layer 7 Access Logs| SIEM
+    Gateway -.->|API Access Logs| CloudTrail
+    Istio -.->|Mesh Telemetry (Envoy)| SIEM
+    Auth_Svc -.->|Auth Success/Failure Events| CloudTrail
+    Pay_API -.->|PCI Compliant Audit Logs| PCI_Audit
+    DB_User -.->|Query Logs & Access Patterns| Macie
+    K8s_Cluster -.->|Node/Pod Host Metrics| GuardDuty
+    VPC_Main -.->|VPC Flow Logs (Accept/Reject)| IDS_IPS
+    DLP -.->|Data Exfiltration Alerts| SIEM
+
+    %% 14. DevSecOps Deployment Flow
+    DevSecOps -.->|Deploy Verified Secure Image| K8s_Cluster
+    Ext_Audit -.->|Review Immutable Evidence| CloudTrail
+    Ext_Audit -.->|Review PCI Logs| PCI_Audit
+    Ext_ThreatIntel -.->|Update Threat Signatures| GuardDuty
+    Ext_ThreatIntel -.->|Update WAF Managed Rules| WAF_Config
+
+    %% ------------------------------------------------------------------------
+    %% COMPREHENSIVE CONTROL LISTING 
+    %% (Detailed security posture mapping per domain)
+    %% ------------------------------------------------------------------------
+    
+    subgraph Controls_IAM [IAM & Identity Controls]
+        direction TB
+        C_IAM01[Password Complexity Policies (NIST 800-63B)]:::policy
+        C_IAM02[Account Lockout Mechanisms]:::policy
+        C_IAM03[Just-In-Time (JIT) Provisioning]:::policy
+        C_IAM04[Principle of Least Privilege (PoLP)]:::policy
+        C_IAM05[Quarterly User Access Reviews]:::policy
+        C_IAM06[Impossible Travel Detection]:::policy
+        C_IAM07[FIDO2 / Hardware Security Keys Support]:::policy
+        C_IAM08[Service Account Automatic Rotation]:::policy
+        C_IAM09[Session Invalidation on Password Change]:::policy
+        C_IAM10[Context-Aware Access (Zero Trust)]:::policy
+        C_IAM11[No Shared Accounts Allowed]:::policy
+        C_IAM12[Privileged Access Management (PAM)]:::policy
+        C_IAM13[API Key Lifecycle Management]:::policy
+        C_IAM14[OAuth Consent Screen Approvals]:::policy
+        C_IAM15[Dormant Account Deactivation (90 days)]:::policy
+    end
+
+    subgraph Controls_Network [Network & Infra Controls]
+        direction TB
+        C_NET01[Default Deny All Ingress/Egress Traffic]:::policy
+        C_NET02[Micro-segmentation via Subnets]:::policy
+        C_NET03[Strict Egress Filtering (Squid Proxy)]:::policy
+        C_NET04[No Public IPs on Database Instances]:::policy
+        C_NET05[TLS 1.2 Minimum Required, TLS 1.3 Preferred]:::policy
+        C_NET06[Perfect Forward Secrecy (PFS) Configured]:::policy
+        C_NET07[DNS Sinkholing for Malicious Domains]:::policy
+        C_NET08[BGP Route Hijacking Protection (RPKI)]:::policy
+        C_NET09[Annual Third-Party Penetration Testing]:::policy
+        C_NET10[Automated Port Scanning Detection]:::policy
+        C_NET11[VPC Peering Restrictions]:::policy
+        C_NET12[Disable Unused Ports/Services]:::policy
+        C_NET13[Internal Traffic Encryption (mTLS)]:::policy
+        C_NET14[MAC Address Filtering (Warehouse LAN)]:::policy
+        C_NET15[Secure Shell (SSH) Hardening]:::policy
+    end
+
+    subgraph Controls_App [Application & API Controls]
+        direction TB
+        C_APP01[Parameterized SQL Queries (Prevent SQLi)]:::policy
+        C_APP02[HTML Context-Aware Output Encoding (Prevent XSS)]:::policy
+        C_APP03[Anti-CSRF Tokens & SameSite Cookies]:::policy
+        C_APP04[Strict Cookie Flags: Secure, HttpOnly]:::policy
+        C_APP05[CORS Policy Strict Origin Enforcement]:::policy
+        C_APP06[File Upload Malware Scanning/Sandboxing]:::policy
+        C_APP07[Dependency Vulnerability Patching (SLA based)]:::policy
+        C_APP08[Rate Limiting per Endpoint/User/IP]:::policy
+        C_APP09[Custom Error Pages (No Stack Traces Leakage)]:::policy
+        C_APP10[API Schema Validation (OpenAPI/Swagger strict check)]:::policy
+        C_APP11[Idempotency Keys for Payment APIs]:::policy
+        C_APP12[Business Logic Flaw Mitigations]:::policy
+        C_APP13[Deserialization Attack Prevention]:::policy
+        C_APP14[XML External Entity (XXE) Prevention]:::policy
+        C_APP15[Server-Side Request Forgery (SSRF) Blocking]:::policy
+    end
+
+    subgraph Controls_Data [Data Privacy & Crypto Controls]
+        direction TB
+        C_DAT01[AES-256 GCM for Data at Rest Encryption]:::policy
+        C_DAT02[Automated Key Rotation (Every 90 days)]:::policy
+        C_DAT03[Dynamic Data Masking in Non-Prod Environments]:::policy
+        C_DAT04[Immutable Offsite Backups (Air-gapped)]:::policy
+        C_DAT05[Cryptographic Shredding on User Deletion (GDPR)]:::policy
+        C_DAT06[Database Row-Level & Column-Level Security]:::policy
+        C_DAT07[PII Field-Level Encryption Application-side]:::policy
+        C_DAT08[Memory Scrubbing of Secrets Post-Use]:::policy
+        C_DAT09[Data Retention Policies Enforced Automatically]:::policy
+        C_DAT10[Strict Access Logging for all PII Reads]:::policy
+        C_DAT11[Digital Watermarking for sensitive exports]:::policy
+        C_DAT12[Data Loss Prevention (DLP) on email/endpoints]:::policy
+        C_DAT13[Tokenization of PAN and CVV data]:::policy
+        C_DAT14[Secure Hash Algorithms (SHA-256 or better)]:::policy
+        C_DAT15[Disable Local Storage for sensitive tokens]:::policy
+    end
+    
+    subgraph Controls_SecOps [SecOps, IR & Compliance]
+        direction TB
+        C_SEC01[24/7 Security Operations Center (SOC) Monitoring]:::policy
+        C_SEC02[Automated Incident Runbooks/Playbooks (SOAR)]:::policy
+        C_SEC03[Monthly Phishing Simulations for all staff]:::policy
+        C_SEC04[Public Bug Bounty Program (HackerOne/Bugcrowd)]:::policy
+        C_SEC05[Disaster Recovery Drills / Chaos Engineering]:::policy
+        C_SEC06[Endpoint Detection & Response (EDR) on all hosts]:::policy
+        C_SEC07[Immutable Infrastructure (No SSH allowed in prod)]:::policy
+        C_SEC08[Centralized Log Retention (1+ Year for Compliance)]:::policy
+        C_SEC09[Third-Party Vendor Risk Assessments (TPRM)]:::policy
+        C_SEC10[Annual SOC 2 Type II / ISO 27001 Audits]:::policy
+        C_SEC11[Tabletop Incident Response Exercises]:::policy
+        C_SEC12[Forensic Readiness (Memory dumps, disk imaging capability)]:::policy
+        C_SEC13[Secure Disposal of Hardware]:::policy
+        C_SEC14[Background Checks for Privileged Roles]:::policy
+        C_SEC15[Breach Notification SLA adherence (e.g., 72 hrs GDPR)]:::policy
+    end
+
+    %% Link the extra controls blocks visually (invisible links to organize grid)
+    Controls_IAM ~~~ Controls_Network
+    Controls_Network ~~~ Controls_App
+    Controls_App ~~~ Controls_Data
+    Controls_Data ~~~ Controls_SecOps
+
+    %% Invisible routing for layout balancing to prevent overlap
+    VPC_Main ~~~ Controls_IAM
+    Edge_Perimeter ~~~ DevSecOps
+    Subnet_Fulfillment ~~~ Controls_SecOps
+    
+    %% End of Diagram

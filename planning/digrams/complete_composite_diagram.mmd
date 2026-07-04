@@ -1,0 +1,45 @@
+flowchart TD
+    %% COMPLETE COMPOSITE STRUCTURE DIAGRAM
+    %% Details the internal structure, ports, and parts of the Order Management Component
+
+    classDef port fill:#FFFDE7,stroke:#F57F17,stroke-width:2px,shape:circle;
+    classDef part fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,shape:rect;
+    classDef component fill:#FAFAFA,stroke:#9E9E9E,stroke-width:4px,shape:rect;
+
+    subgraph OrderManagementSystem [«Component» Order Management System]:::component
+        direction TB
+        
+        %% Provided Ports
+        Port_API((Port:\nREST API)):::port
+        Port_Events((Port:\nKafka Events)):::port
+
+        %% Required Ports
+        Port_DB((Port:\nJDBC DB)):::port
+        Port_Stripe((Port:\nPayment GW)):::port
+
+        %% Internal Parts
+        part_Controller[«Part»\nOrderController]:::part
+        part_Service[«Part»\nOrderProcessingService]:::part
+        part_Validator[«Part»\nInventoryValidator]:::part
+        part_Pricer[«Part»\nTaxAndPricingEngine]:::part
+        part_Repo[«Part»\nOrderRepository]:::part
+
+        %% Internal Connectors
+        Port_API -->|Order Request| part_Controller
+        part_Controller -->|Process| part_Service
+        
+        part_Service <-->|Check Stock| part_Validator
+        part_Service <-->|Calculate Totals| part_Pricer
+        
+        part_Service -->|Save State| part_Repo
+        part_Repo -->|SQL| Port_DB
+        
+        part_Service -->|Charge Card| Port_Stripe
+        part_Service -->|Publish| Port_Events
+    end
+
+    %% External Environment
+    Client[Web Frontend] --> Port_API
+    Port_Events --> NotificationSystem[Notification Bus]
+    Port_DB --> PostgreSQL[(PostgreSQL DB)]
+    Port_Stripe --> Stripe[Stripe API]

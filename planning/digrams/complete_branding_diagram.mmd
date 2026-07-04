@@ -1,0 +1,94 @@
+flowchart TD
+    %% ========================================================================
+    %% E-COMMERCE BRANDING ARCHITECTURE DIAGRAM
+    %% Visualizes the Core Identity, Visual & Verbal Guidelines, Touchpoints, 
+    %% and Brand Positioning.
+    %% ========================================================================
+    
+    classDef core fill:#1A237E,stroke:#3F51B5,stroke-width:3px,color:#fff,shape:hexagon;
+    classDef identity fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,shape:rect;
+    classDef visual fill:#FCE4EC,stroke:#D81B60,stroke-width:2px,shape:rect;
+    classDef verbal fill:#FFF3E0,stroke:#E65100,stroke-width:2px,shape:rect;
+    classDef touchpoint fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,shape:cylinder;
+    classDef perception fill:#F3E5F5,stroke:#8E24AA,stroke-width:2px,shape:rect;
+
+    Brand((🌟 E-Commerce<br/>Brand Architecture)):::core
+
+    %% ------------------------------------------------------------------------
+    %% 1. BRAND STRATEGY (The Core)
+    %% ------------------------------------------------------------------------
+    subgraph Core [🧠 Brand Strategy & Core Identity]
+        direction TB
+        Mission[Mission & Vision<br/>The 'Why' and the 'Future Vision']:::identity
+        Values[Core Values<br/>Guiding principles: e.g., Sustainability, Trust, Speed]:::identity
+        Archetype[Brand Archetype<br/>e.g., The Creator, The Hero, The Magician]:::identity
+        UVP[Unique Value Proposition<br/>What makes us fundamentally different]:::identity
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 2. VISUAL IDENTITY
+    %% ------------------------------------------------------------------------
+    subgraph Visual [🎨 Visual Identity System]
+        direction TB
+        Logo[Logo System<br/>Primary, Secondary, Monogram, App Icon]:::visual
+        Colors[Color Palette<br/>Primary, Secondary, Semantic (Success/Error), Accents]:::visual
+        Typography[Typography Hierarchy<br/>Headings (H1-H6), Body Copy, UI Fonts]:::visual
+        Imagery[Imagery & Photography<br/>Lighting, Composition, Lifestyle vs Product Focus]:::visual
+        UIUX[UI/UX Design Language<br/>Component styling, Corner radiuses, Shadow depth]:::visual
+        Iconography[Custom Iconography<br/>Stroke width, fill styles, metaphor consistency]:::visual
+        
+        Logo --- Colors
+        Colors --- UIUX
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 3. VERBAL IDENTITY
+    %% ------------------------------------------------------------------------
+    subgraph Verbal [💬 Verbal Identity & Messaging]
+        direction TB
+        Tone[Tone of Voice<br/>e.g., Playful, Professional, Empathetic, Witty]:::verbal
+        Tagline[Tagline & Slogan<br/>Short, memorable hook (e.g., 'Just Do It')]:::verbal
+        Copywriting[Copywriting Guidelines<br/>Grammar rules, Emoji usage, Microcopy, CTAs]:::verbal
+        Story[Brand Story<br/>The founder's journey & origin myth]:::verbal
+        
+        Tone --- Copywriting
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 4. BRAND TOUCHPOINTS
+    %% ------------------------------------------------------------------------
+    subgraph Touchpoints [🤝 Customer Touchpoints]
+        direction TB
+        Platform[Digital Platforms<br/>Website Storefront, Mobile App UI]:::touchpoint
+        Social[Social Media Presence<br/>Instagram Grid Aesthetic, TikTok Vibe]:::touchpoint
+        Packaging[Unboxing Experience<br/>Custom boxes, Thank you cards, Tissue paper]:::touchpoint
+        Support[Customer Support<br/>Chatbot persona, Email templates, Hold music]:::touchpoint
+        Ads[Advertising & Campaigns<br/>Ad creatives, PR, Influencer briefs]:::touchpoint
+    end
+
+    %% ------------------------------------------------------------------------
+    %% 5. BRAND PERCEPTION
+    %% ------------------------------------------------------------------------
+    subgraph Perception [👁️ Market Perception & Positioning]
+        direction TB
+        Audience[Target Personas<br/>Demographics & Psychographics]:::perception
+        Competitors[Competitive Positioning<br/>Price vs Quality Matrix, Market Gap]:::perception
+        Equity[Brand Equity & Loyalty<br/>NPS Score, Brand awareness, Customer LTV]:::perception
+    end
+
+    %% ------------------------------------------------------------------------
+    %% CONNECTIONS & FLOW
+    %% ------------------------------------------------------------------------
+    Brand ====> Core
+    Brand ====> Visual
+    Brand ====> Verbal
+    Brand ====> Touchpoints
+    Brand ====> Perception
+
+    %% Cross-pollination of concepts
+    Core -.->|Dictates| Visual
+    Core -.->|Dictates| Verbal
+    Visual -.->|Applied to| Touchpoints
+    Verbal -.->|Expressed in| Touchpoints
+    Touchpoints -.->|Shapes| Perception
+    Perception -.->|Feeds back to refine| Core

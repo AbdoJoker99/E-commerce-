@@ -1,0 +1,115 @@
+flowchart TD
+    classDef domain fill:#f9f9f9,stroke:#333,stroke-width:2px;
+    classDef frontend fill:#E3F2FD,stroke:#1565C0,stroke-width:2px;
+    classDef auth fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px;
+    classDef catalog fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px;
+    classDef orders fill:#FFF3E0,stroke:#E65100,stroke-width:2px;
+    classDef logistics fill:#FFEBEE,stroke:#C62828,stroke-width:2px;
+    classDef admin fill:#FFFDE7,stroke:#F57F17,stroke-width:2px;
+    classDef database fill:#E0E0E0,stroke:#424242,stroke-width:1px;
+
+    %% Main Platform
+    subgraph ECommerce[🌐 E-COMMERCE PLATFORM BLOCK DIAGRAM]
+        direction TB
+
+        subgraph Frontend[👤 CUSTOMER FRONTEND]
+            direction TB
+            F1[Homepage & Navigation]
+            F2[Product Discovery & SEO]
+            F3[Shopping Cart UI]
+            F4[User Account Dashboard]
+            F5[Customer Support UI]
+        end
+        class Frontend frontend;
+
+        subgraph Auth[🔐 AUTH & IDENTITY]
+            direction TB
+            A1[Registration & Login]
+            A2[Role Management]
+            A3[Session & Tokens]
+            DB_Auth[(Auth DB<br>User, Role, Session)]
+            A1 --- DB_Auth
+            A2 --- DB_Auth
+            A3 --- DB_Auth
+        end
+        class Auth auth;
+        class DB_Auth database;
+
+        subgraph Catalog[📦 CATALOG & PRODUCTS]
+            direction TB
+            C1[Search & Filter / ES]
+            C2[Category Management]
+            C3[Product Details & Reviews]
+            C4[Inventory System]
+            DB_Catalog[(Catalog DB<br>Product, Category, Review)]
+            C1 --- DB_Catalog
+            C2 --- DB_Catalog
+            C3 --- DB_Catalog
+            C4 --- DB_Catalog
+        end
+        class Catalog catalog;
+        class DB_Catalog database;
+
+        subgraph Orders[💰 ORDERS & PAYMENTS]
+            direction TB
+            O1[Cart & Checkout Flow]
+            O2[Payment Gateway Integration]
+            O3[Order Processing]
+            O4[Invoicing & Tax]
+            DB_Orders[(Order DB<br>Order, Payment, Cart)]
+            O1 --- DB_Orders
+            O2 --- DB_Orders
+            O3 --- DB_Orders
+            O4 --- DB_Orders
+        end
+        class Orders orders;
+        class DB_Orders database;
+
+        subgraph Fulfillment[🏭 FULFILLMENT & LOGISTICS]
+            direction TB
+            L1[Warehouse Mgmt]
+            L2[Pick, Pack & Ship]
+            L3[Tracking & Delivery]
+            L4[Returns / RMA Processing]
+            DB_Logistics[(Logistics DB<br>Warehouse, Shipment, RMA)]
+            L1 --- DB_Logistics
+            L2 --- DB_Logistics
+            L3 --- DB_Logistics
+            L4 --- DB_Logistics
+        end
+        class Fulfillment logistics;
+        class DB_Logistics database;
+
+        subgraph Admin[⚙️ ADMIN & OPERATIONS]
+            direction TB
+            AD1[Dashboard & Analytics]
+            AD2[Product & Order Admin]
+            AD3[User & Seller Mgmt]
+            AD4[System Configuration]
+            DB_Admin[(Admin DB<br>System Config)]
+            AD1 --- DB_Admin
+            AD2 --- DB_Admin
+            AD3 --- DB_Admin
+            AD4 --- DB_Admin
+        end
+        class Admin admin;
+        class DB_Admin database;
+        
+        %% Interactions between blocks
+        Frontend -->|Authenticates via| Auth
+        Frontend -->|Queries| Catalog
+        Frontend -->|Places/Manages| Orders
+        Frontend -->|Tracks| Fulfillment
+        Frontend -->|Interacts with| Admin
+        
+        Orders -->|Verify/Deduct Stock| Catalog
+        Orders -->|Trigger Dispatch| Fulfillment
+        Orders -->|Validate Identity| Auth
+        
+        Catalog -.->|Syncs Inventory levels| Fulfillment
+        
+        Admin -->|Configures Policies| Auth
+        Admin -->|Updates Catalog| Catalog
+        Admin -->|Manages Sales| Orders
+        Admin -->|Oversees Logistics| Fulfillment
+    end

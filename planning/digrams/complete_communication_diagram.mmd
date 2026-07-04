@@ -1,0 +1,132 @@
+flowchart TD
+    %% EXHAUSTIVELY DETAILED COMMUNICATION DIAGRAM
+    %% Tracks communication across 18 distinct microservices and layers.
+
+    classDef actor fill:#f9f9f9,stroke:#333,stroke-width:2px,shape:circle;
+    classDef domain fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,shape:rect;
+    classDef db fill:#E0E0E0,stroke:#424242,stroke-width:1px,shape:cylinder;
+    classDef cache fill:#FFF9C4,stroke:#FBC02D,stroke-width:1px,shape:cylinder;
+    classDef external fill:#FFCCBC,stroke:#E64A19,stroke-width:1px,shape:rect;
+
+    %% Actors
+    Cust((👤 Customer))
+    Seller((🏪 Seller))
+    Ware((🏭 Warehouse))
+    Supp((🎧 Support))
+    AdmUser((⚙️ Admin))
+
+    %% Microservices / Components
+    CDN[🌐 Cloudflare CDN]
+    Front[💻 React Frontend]
+    APIGW[🚪 API Gateway]
+    
+    AuthSys[🔐 Auth Service]
+    AuthDB[(Auth DB)]
+    RedisCache[(Redis Session Cache)]
+    
+    CatSys[📦 Catalog Service]
+    Elastic[🔍 ElasticSearch Cluster]
+    CatDB[(Catalog Postgres)]
+    
+    OrdSys[💰 Order Service]
+    OrdDB[(Order Postgres)]
+    
+    PaySys[💳 Payment Engine]
+    Stripe[Stripe / PayPal Gateway]:::external
+    Fraud[Signifyd Fraud Engine]:::external
+    
+    LogSys[🏭 Fulfillment Service]
+    WMS[(Warehouse DB)]
+    ShipStation[ShipStation API]:::external
+    
+    AdminSys[⚙️ Admin Service]
+    NotificationQueue[📨 Kafka / RabbitMQ]
+    SendGrid[SendGrid Email API]:::external
+
+    class Cust,Seller,Ware,Supp,AdmUser actor;
+    class Front,APIGW,AuthSys,CatSys,OrdSys,PaySys,LogSys,AdminSys,CDN domain;
+    class AuthDB,CatDB,OrdDB,WMS db;
+    class RedisCache,Elastic cache;
+
+    %% --- Customer Browsing & Network Layer ---
+    Cust -- "1.1: HTTP GET /" --> CDN
+    CDN -- "1.2: Cache Miss" --> Front
+    Front -- "1.3: GraphQL Query" --> APIGW
+    APIGW -- "1.4: Route to Catalog" --> CatSys
+    CatSys -- "1.5: fetchTrending()" --> Elastic
+    CatSys -- "1.6: fetchDetails(ID)" --> CatDB
+    CatSys -- "1.7: Return Product JSON" --> APIGW
+    APIGW -- "1.8: GraphQL Response" --> Front
+    Front -- "1.9: Render DOM" --> Cust
+
+    %% --- Identity & Auth ---
+    Cust -- "2.1: POST /login(email, pwd)" --> Front
+    Front -- "2.2: forwardReq" --> APIGW
+    APIGW -- "2.3: routeAuth" --> AuthSys
+    AuthSys -- "2.4: checkBcryptHash()" --> AuthDB
+    AuthSys -- "2.5: generateJWT()" --> RedisCache
+    AuthSys -- "2.6: returnJWT" --> Front
+
+    %% --- Cart & Checkout Initialization ---
+    Cust -- "3.1: POST /cart/add(prodId)" --> Front
+    Front -- "3.2: addCartReq" --> APIGW
+    APIGW -- "3.3: routeOrder" --> OrdSys
+    OrdSys -- "3.4: createSession()" --> RedisCache
+    OrdSys -- "3.5: checkStock()" --> CatSys
+    CatSys -- "3.6: queryInventory()" --> CatDB
+    OrdSys -- "3.7: updateSubtotal()" --> OrdDB
+
+    %% --- Payment & Fraud Processing ---
+    Cust -- "4.1: submitCheckout(CC_Token)" --> Front
+    Front -- "4.2: checkoutReq" --> APIGW
+    APIGW -- "4.3: routePayment" --> PaySys
+    PaySys -- "4.4: assessRisk(DeviceIP, Email)" --> Fraud
+    Fraud -- "4.5: returnRiskScore(0.01)" --> PaySys
+    PaySys -- "4.6: authorizeCharge(Amount, Token)" --> Stripe
+    Stripe -- "4.7: webhookChargeSucceeded" --> PaySys
+    PaySys -- "4.8: paymentSuccessEvent" --> OrdSys
+    
+    %% --- Order Generation & Notification ---
+    OrdSys -- "5.1: generateUUID()" --> OrdDB
+    OrdSys -- "5.2: publishEvent(OrderCreated)" --> NotificationQueue
+    NotificationQueue -- "5.3: consumeEvent()" --> AdminSys
+    AdminSys -- "5.4: sendConfirmationEmail()" --> SendGrid
+    OrdSys -- "5.5: hardDeductStock()" --> CatSys
+    CatSys -- "5.6: updateStockLedger()" --> CatDB
+    CatSys -- "5.7: syncIndex()" --> Elastic
+
+    %% --- Fulfillment & WMS ---
+    NotificationQueue -- "6.1: consumeOrderEvent()" --> LogSys
+    LogSys -- "6.2: writePickList()" --> WMS
+    Ware -- "6.3: requestTasks()" --> LogSys
+    LogSys -- "6.4: readWMS()" --> WMS
+    Ware -- "6.5: scanItemPack()" --> LogSys
+    LogSys -- "6.6: requestLabel()" --> ShipStation
+    ShipStation -- "6.7: returnTrackingNo()" --> LogSys
+    LogSys -- "6.8: updateOrderStatus(Shipped)" --> OrdSys
+    LogSys -- "6.9: publishEvent(OrderShipped)" --> NotificationQueue
+
+    %% --- Seller Operations ---
+    Seller -- "7.1: uploadProduct(JSON, Images)" --> Front
+    Front -- "7.2: uploadImageToS3()" --> CDN
+    Front -- "7.3: submitListing" --> APIGW
+    APIGW -- "7.4: routeCatalogAdmin" --> CatSys
+    CatSys -- "7.5: writeNewRow()" --> CatDB
+    CatSys -- "7.6: updateIndex()" --> Elastic
+    CatSys -- "7.7: invalidateCache()" --> RedisCache
+
+    %% --- Support & Analytics ---
+    Cust -- "8.1: submitTicket(Issue)" --> Front
+    Front -- "8.2: routeAdmin" --> APIGW
+    APIGW -- "8.3: forwardTicket" --> AdminSys
+    Supp -- "8.4: fetchTicketQueue()" --> AdminSys
+    Supp -- "8.5: processRefund(Amount)" --> PaySys
+    PaySys -- "8.6: issueRefund()" --> Stripe
+    PaySys -- "8.7: publishEvent(Refunded)" --> NotificationQueue
+    
+    AdmUser -- "9.1: loadDashboard()" --> Front
+    Front -- "9.2: fetchAnalytics()" --> APIGW
+    APIGW -- "9.3: routeAdmin" --> AdminSys
+    AdminSys -- "9.4: queryAllDBs()" --> CatDB
+    AdminSys -- "9.5: queryAllDBs()" --> OrdDB
+    AdminSys -- "9.6: queryAllDBs()" --> WMS

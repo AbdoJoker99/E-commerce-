@@ -1,0 +1,56 @@
+classDiagram
+    %% COMPLETE OBJECT DIAGRAM
+    %% Represents a runtime snapshot of instantiated objects during an active order
+
+    class `john_doe : Customer` {
+        id = "CUST-9921"
+        email = "john.doe@example.com"
+        status = "VERIFIED"
+    }
+
+    class `shipping_addr : Address` {
+        street = "123 Main St"
+        city = "New York"
+        zipCode = "10001"
+    }
+
+    class `active_cart : Cart` {
+        cartId = "CART-881"
+        subTotal = 1299.99
+        tax = 113.75
+        grandTotal = 1413.74
+    }
+
+    class `item_1 : CartItem` {
+        quantity = 1
+        priceAtAddition = 1299.99
+    }
+
+    class `prod_macbook : Product` {
+        productId = "PROD-MBP14"
+        title = "MacBook Pro 14-inch"
+        stockQuantity = 42
+    }
+
+    class `order_1001 : Order` {
+        orderId = "ORD-1001-XYZ"
+        status = "PROCESSING"
+        trackingNumber = null
+    }
+
+    class `payment_stripe : Payment` {
+        transactionId = "ch_3Mqw..."
+        amount = 1413.74
+        method = "CREDIT_CARD"
+        status = "AUTHORIZED"
+    }
+
+    %% Object Links
+    `john_doe : Customer` --> `shipping_addr : Address` : hasAddress
+    `john_doe : Customer` --> `active_cart : Cart` : ownsCart
+    
+    `active_cart : Cart` *-- `item_1 : CartItem` : contains
+    `item_1 : CartItem` o-- `prod_macbook : Product` : references
+    
+    `john_doe : Customer` --> `order_1001 : Order` : placedOrder
+    `order_1001 : Order` --> `payment_stripe : Payment` : securedBy
